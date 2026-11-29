@@ -28,17 +28,15 @@ const washingtonMedigapUrl =
 
 export const metadata: Metadata = {
   title: marketUpdate.shortTitle,
-  description:
-    "A Washington filing proposes Costco and SCAN Medicare Supplement Plans A, G and N for 2027. See the proposed discounts, benefits and pending status.",
+  description: marketUpdate.summary,
   alternates: { canonical: pageUrl },
   openGraph: {
     title: marketUpdate.title,
-    description:
-      "A public Washington filing outlines proposed Costco and SCAN Medicare Supplement plans, discounts and added benefits. Approval and final rates remain pending.",
+    description: marketUpdate.summary,
     url: pageUrl,
     type: "article",
     publishedTime: `${publishedDate}T12:00:00-07:00`,
-    modifiedTime: `${marketUpdate.modifiedDate}T12:00:00-07:00`,
+    modifiedTime: `${marketUpdate.modifiedDate}T12:00:00-08:00`,
   },
 };
 
@@ -47,8 +45,7 @@ const articleSchema = {
   "@type": "NewsArticle",
   "@id": `${pageUrl}#article`,
   headline: marketUpdate.title,
-  description:
-    "A public Washington filing outlines proposed Costco and SCAN Medicare Supplement plans, discounts and added benefits. Approval and final rates remain pending.",
+  description: marketUpdate.summary,
   datePublished: publishedDate,
   dateModified: marketUpdate.modifiedDate,
   mainEntityOfPage: pageUrl,
@@ -135,7 +132,7 @@ export default function CostcoScanMedicareSpokanePage() {
 
       <PageHero
         title="Costco and SCAN Medicare Supplement Washington Filing Update"
-        subtitle="A public filing now outlines proposed Plans A, G and N, discounts and Costco-only extras. Regulatory approval and final rates are still pending."
+        subtitle={marketUpdate.summary}
         crumbs={[
           { href: "/", label: "Home" },
           { href: marketUpdatesHub.path, label: "2027 Medicare Changes" },
@@ -153,16 +150,15 @@ export default function CostcoScanMedicareSpokanePage() {
 
             <div className="mt-7 rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-amber-950">
               <p className="text-sm font-semibold uppercase tracking-wider text-amber-800">
-                Washington filing status: review pending
+                Washington filing update · {marketUpdate.modifiedLabel}
               </p>
               <p className="mt-3 text-xl font-bold">
-                The Washington market and proposed product details are now public, but the plan is
-                not yet approved or open for enrollment.
+                We have not confirmed Washington approval or an enrollment date for the proposed
+                Costco and SCAN Medicare Supplement plans.
               </p>
               <p className="mt-3 leading-relaxed">
-                The rate filing was submitted on August 14, 2026. As of September 1, the Washington
-                filing record still showed <strong>Review Pending</strong>. Every premium, discount,
-                benefit and date below should be read as proposed and subject to change.
+                January 1, 2027 was the start date requested in the filing. If you need coverage
+                for January, compare the plans available to you now.
               </p>
             </div>
 
@@ -219,9 +215,8 @@ export default function CostcoScanMedicareSpokanePage() {
               ))}
             </dl>
             <p className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 leading-relaxed text-amber-950">
-              The proposed Washington rate exhibits are also public, but the premiums remain under
-              review. We will post and compare the final approved rates when the filing receives a
-              disposition.
+              The public filing includes proposed premiums. We will compare the final rates here
+              if Washington approves them.
             </p>
             <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-6 text-blue-950">
               <h3 className="text-xl font-bold">
@@ -364,11 +359,10 @@ export default function CostcoScanMedicareSpokanePage() {
             <div>
               <h2 className="text-3xl font-bold text-gray-900">What Spokane residents should do now</h2>
               <p className="mt-4 text-lg leading-relaxed text-gray-700">
-                No coverage decision is needed because of this update. Keep your current coverage
-                information and wait for the approved Washington product documents. If the plan
-                becomes available, compare its standardized benefits, premium, discounts, eligibility
-                rules and additional services with other Medicare Supplement options. After launch,
-                its rate history should become part of that review too.
+                If you need January coverage, our Spokane team can help you compare available plans now.
+                If your current coverage meets your needs, this proposal alone gives you no reason
+                to change it. If the Costco and SCAN plans become available, we can compare their
+                approved premiums, discounts and benefits with what you already have.
               </p>
               <p className="mt-4 text-lg leading-relaxed text-gray-700">
                 Our{" "}
@@ -463,6 +457,10 @@ export default function CostcoScanMedicareSpokanePage() {
               <div className="mt-3 space-y-2 leading-relaxed text-gray-700">
                 <p>
                   <time dateTime={marketUpdate.modifiedDate}>{marketUpdate.modifiedLabel}</time> —
+                  Clarified the proposed January start date and how to compare coverage available now.
+                </p>
+                <p>
+                  <time dateTime="2026-09-01">September 1, 2026</time> —
                   Verified that the Washington filing remains under review and clarified that
                   broader Costco and SCAN Medicare Advantage features are not confirmed benefits of
                   the proposed Washington Medicare Supplement product.
