@@ -122,7 +122,7 @@ test("robots advertises both standard and news sitemaps", () => {
 });
 
 test("Costco and SCAN article confirms Washington Medigap without overstating availability", () => {
-  assert.match(article, /Washington filing status: review pending/);
+  assert.match(article, /We have not confirmed Washington approval or an enrollment date/);
   assert.match(article, /IASL-135055285/);
   assert.match(article, /Plans A, G and N/);
   assert.match(article, /7% for eligible members residing with a spouse/);
@@ -139,7 +139,7 @@ test("Costco and SCAN article confirms Washington Medigap without overstating av
   assert.equal(
     marketUpdates.find((update) => update.path === "/costco-scan-medicare-spokane")
       ?.modifiedDate,
-    "2026-09-01",
+    "2026-11-28",
   );
   assert.match(article, /My take on the SCAN and Costco Medicare Supplement proposal/);
   assert.match(article, /nobody can know yet/);
