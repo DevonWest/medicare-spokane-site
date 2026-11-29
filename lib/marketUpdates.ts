@@ -98,13 +98,13 @@ export const marketUpdates: readonly MarketUpdate[] = [
     title: "Costco and SCAN Medicare Supplement Washington Filing: Plans and Benefits",
     shortTitle: "Costco and SCAN Medicare Supplement Filing",
     summary:
-      "A public Washington filing proposes Plans A, G and N, discounts and Costco-only benefits for 2027; regulatory approval and final rates remain pending.",
+      "Costco and SCAN proposed Washington Medicare Supplement Plans A, G and N. We have not confirmed approval or an enrollment date for January 2027.",
     publishedDate: "2026-08-18",
     publishedLabel: "August 18, 2026",
-    modifiedDate: "2026-09-01",
-    modifiedLabel: "September 1, 2026",
+    modifiedDate: "2026-11-28",
+    modifiedLabel: "November 28, 2026",
     spokaneStatus: "confirmed",
-    spokaneStatusLabel: "Washington filing under regulatory review",
+    spokaneStatusLabel: "Washington launch date unconfirmed",
   },
 ] as const;
 
