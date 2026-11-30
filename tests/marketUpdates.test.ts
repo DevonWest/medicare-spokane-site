@@ -6,6 +6,7 @@ import sitemap from "../app/sitemap";
 import {
   buildMarketUpdatesNewsSitemap,
   get2027MarketUpdatesNewestFirst,
+  getMarketUpdatesNewestFirst,
   getMarketUpdateMonitoringPaths,
   getMarketUpdateSitemapEntries,
   marketUpdates,
@@ -53,15 +54,21 @@ test("one market-update registry drives discovery, monitoring, and internal link
   for (const path of getMarketUpdateMonitoringPaths()) {
     assert.ok(publicMonitoringPaths.includes(path), `${path} should be monitored`);
   }
-  assert.deepEqual(registrySitemapUrls, [
+  assert.deepEqual(registrySitemapUrls.sort(), [
     `${siteConfig.url}${marketUpdatesHub.path}`,
     ...marketUpdates.map((update) => `${siteConfig.url}${update.path}`),
-  ]);
+  ].sort());
   for (const url of registrySitemapUrls) {
     assert.ok(sitemapUrls.has(url), `${url} should be in the standard sitemap`);
   }
 
-  assert.match(homepage, /getLatestMarketUpdate/);
+  const modifiedDates = getMarketUpdatesNewestFirst().map((entry) => entry.modifiedDate);
+  assert.deepEqual(modifiedDates, [...modifiedDates].sort().reverse());
+  assert.equal(marketUpdatesHub.modifiedDate, get2027MarketUpdatesNewestFirst()[0].modifiedDate);
+  assert.match(homepage, /getMarketUpdatesNewestFirst/);
+  assert.match(homepage, /update\.modifiedLabel/);
+  assert.match(homepage, /href="\/providence-medicare-advantage-plans-spokane"/);
+  assert.match(homepage, /href="\/providence-health-plan-ending-2027-washington"/);
   assert.match(homepage, /href=\{marketUpdatesHub\.path\}/);
   assert.match(resources, /getMarketUpdatesNewestFirst/);
   assert.match(resources, /marketUpdates\.map/);
@@ -148,26 +155,24 @@ test("Costco and SCAN article confirms Washington Medigap without overstating av
   assert.match(article, /datePublished: publishedDate/);
 });
 
-test("Providence article confirms the Medicare Advantage exit and distinguishes existing Supplements", () => {
+test("Providence article distinguishes Medicare Advantage enrollment and the later Supplement closure", () => {
   assert.match(
     providenceArticle,
     /title: "Providence Health Plan 2027 Changes in Washington"/,
   );
-  assert.match(providenceArticle, /September 9 update: Medicare Advantage exit confirmed/);
   assert.match(providenceArticle, /CMS approved withdrawal of its 2027 Medicare Advantage bid/);
   assert.match(providenceArticle, /December 31, 2026/);
-  assert.match(providenceArticle, /Existing Providence Medicare Supplement policies remain active for members in good standing/);
+  assert.match(providenceArticle, /after December 7/);
+  assert.match(providenceArticle, /November 1, 2026, through January 31, 2027/);
+  assert.match(providenceArticle, /Medicare Supplement policies will end March 31, 2027/);
   assert.match(providenceArticle, /July 1, 2026/);
-  assert.doesNotMatch(providenceArticle, /details remain pending|2027 details still pending|has not confirmed one blanket outcome/);
-  assert.match(
-    providenceArticle,
-    /does\s+not\s+mean Providence hospitals or clinics are closing/,
-  );
+  assert.doesNotMatch(providenceArticle, /Supplement policies remain active for members in good standing|before 2027 enrollment opens/);
+  assert.match(providenceArticle, /Does the announcement mean Providence hospitals are closing/);
   assert.match(providenceArticle, /"@type": "NewsArticle"/);
   assert.match(providenceArticle, /datePublished: marketUpdate\.publishedDate/);
   const update = marketUpdates.find((entry) => entry.path === "/providence-health-plan-ending-2027-washington");
   assert.equal(update?.publishedDate, "2026-08-19");
-  assert.equal(update?.modifiedDate, "2026-09-21");
+  assert.equal(update?.modifiedDate, "2026-11-29");
   assert.match(providenceArticle, /Providence Medicare Advantage network guide/);
   assert.doesNotMatch(providenceArticle, /potential agreement with another carrier/);
 });

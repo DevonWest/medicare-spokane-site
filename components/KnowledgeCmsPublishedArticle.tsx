@@ -5,6 +5,7 @@ import Disclaimer from "@/components/Disclaimer";
 import KnowledgePageEnhancements from "@/components/KnowledgePageEnhancements";
 import LeadForm from "@/components/LeadForm";
 import MedicarePlanNavigation, { planNavigationPaths } from "@/components/MedicarePlanNavigation";
+import SpokaneMedigapCosts from "@/components/SpokaneMedigapCosts";
 import type { KnowledgeCmsArticle } from "@/lib/knowledgeCms";
 import { LEAD_SOURCES, type LeadSource } from "@/lib/leadSources";
 import { siteConfig, telHref } from "@/lib/site";
@@ -77,6 +78,8 @@ export default function KnowledgeCmsPublishedArticle({
           </div>
         </div>
       </section>
+
+      {path === "/medicare-supplements" ? <SpokaneMedigapCosts /> : null}
 
       <main className="bg-white px-4 py-14 sm:py-16">
         <article className="mx-auto max-w-3xl text-gray-800">

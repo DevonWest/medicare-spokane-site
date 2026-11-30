@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import AppointmentReviewInvitation from "@/components/AppointmentReviewInvitation";
 import KnowledgeCmsPublishedArticle from "@/components/KnowledgeCmsPublishedArticle";
+import SpokaneMedigapCosts from "@/components/SpokaneMedigapCosts";
 import {
   getKnowledgeCmsNativeRepresentationControl,
   validateKnowledgeCmsNativeRepresentationArtifact,
@@ -98,22 +100,18 @@ export default async function KnowledgeCmsPublicRoute({ params }: PageProps) {
       } satisfies KnowledgeCmsPublicRendererResult;
     }
   }
-  if (result.outcome === "cms_candidate") {
-    emitKnowledgeCmsPublicRendererEvent(result);
-    return (
-      <KnowledgeCmsPublishedArticle
-        article={result.article}
-        path={expectedPath}
-      />
-    );
-  }
   emitKnowledgeCmsPublicRendererEvent(result);
   return (
     <>
-      {renderKnowledgeCmsNativeRepresentationBody(
-        control.target.body,
-        entryId,
+      {result.outcome === "cms_candidate" ? (
+        <KnowledgeCmsPublishedArticle article={result.article} path={expectedPath} />
+      ) : (
+        <>
+          {renderKnowledgeCmsNativeRepresentationBody(control.target.body, entryId)}
+          {expectedPath === "/medicare-supplements" ? <SpokaneMedigapCosts /> : null}
+        </>
       )}
+      {expectedPath === "/medicare-appointment-checklist" ? <AppointmentReviewInvitation /> : null}
     </>
   );
 }

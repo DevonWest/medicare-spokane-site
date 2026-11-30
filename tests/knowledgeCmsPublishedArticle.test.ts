@@ -98,6 +98,6 @@ test("the published plan review page preserves direct links to its form", () => 
   const html = renderToStaticMarkup(
     createElement(KnowledgeCmsPublishedArticle, { article, path: "/medicare-plan-review-spokane" }),
   );
-  const helpSection = html.match(/<section id="cms-article-help"[^>]*>(.*?)<\/section>/s)?.[1];
-  assert.match(helpSection ?? "", /id="plan-review-form"[^>]*>.*?<form\b/s);
+  const helpSection = html.match(/<section id="cms-article-help"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.match(helpSection ?? "", /id="plan-review-form"[^>]*>[\s\S]*?<form\b/);
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import FriendlyIllustration from "@/components/FriendlyIllustration";
+import { lastArticlePath } from "@/lib/articleAttribution";
 import { buildLeadFormFields, buildLeadRequestPayload } from "@/lib/leadPayload";
 import { submitLeadRequest } from "@/lib/leadSubmissionClient";
 import type { LeadSource } from "@/lib/leadSources";
@@ -89,6 +90,7 @@ export default function LeadForm({
     const requestPayload = buildLeadRequestPayload({
       fields,
       source,
+      articlePath: lastArticlePath(),
       sourcePath: typeof window !== "undefined" ? window.location.pathname : "/",
       referrer: typeof document !== "undefined" ? document.referrer || undefined : undefined,
       utm: Object.keys(utm).length ? utm : undefined,

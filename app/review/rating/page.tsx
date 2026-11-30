@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import ReviewRatingSelector from "@/components/ReviewRatingSelector";
+import PageHero from "@/components/PageHero";
+import ReviewOptions from "@/components/ReviewOptions";
 import { siteConfig } from "@/lib/site";
 import { sanitizeReviewSlug } from "@/lib/reviewFlow";
 import { getTeamMemberBySlug, isReviewableTeamMember } from "@/lib/team";
 
 export const metadata: Metadata = {
-  title: "Rate Your Experience | Medicare in Spokane",
-  description: "Choose a star rating for your experience with Medicare in Spokane by Health Insurance Options.",
+  title: "Review Your Experience",
+  description: "Share your experience with our Spokane Medicare team on Google or privately with our office.",
   alternates: { canonical: `${siteConfig.url}/review/rating` },
   robots: {
     index: false,
@@ -24,5 +25,16 @@ export default async function ReviewRatingPage({ searchParams }: ReviewRatingPag
   const member = agentSlug ? getTeamMemberBySlug(agentSlug) : undefined;
   const reviewableMember = member && isReviewableTeamMember(member) ? member : undefined;
 
-  return <ReviewRatingSelector agentSlug={agentSlug} agentName={reviewableMember?.name} />;
+  return (
+    <>
+      <PageHero
+        title={reviewableMember ? `Share your experience with ${reviewableMember.name}` : "Share your experience"}
+        subtitle="Your Google review is public. You can also send a private message directly to our Spokane office."
+        crumbs={[{ href: "/", label: "Home" }, { href: "/review", label: "Review" }, { label: "Your experience" }]}
+      />
+      <section className="mx-auto max-w-5xl px-4 py-12">
+        <ReviewOptions agentSlug={reviewableMember ? agentSlug : undefined} />
+      </section>
+    </>
+  );
 }

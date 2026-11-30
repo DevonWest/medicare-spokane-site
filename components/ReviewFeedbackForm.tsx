@@ -6,12 +6,15 @@ import { usePathname } from "next/navigation";
 import { siteConfig, telHref } from "@/lib/site";
 import {
   getReviewRatingLabel,
+  getReviewRatingValue,
+  GOOGLE_REVIEW_URL,
+  isInternalFeedbackRating,
   REVIEW_FEEDBACK_SOURCE_PATH,
   validateReviewFeedbackInput,
 } from "@/lib/reviewFlow";
 
 type Status = "idle" | "submitting" | "success" | "error";
-type FieldErrors = Partial<Record<"fullName" | "email" | "phone" | "message", string>>;
+type FieldErrors = Partial<Record<"fullName" | "email" | "phone" | "message" | "rating", string>>;
 const REVIEW_FEEDBACK_ERROR = `We couldn't submit your feedback. Please call us at ${siteConfig.phone}.`;
 
 interface ReviewFeedbackFormProps {
@@ -27,9 +30,7 @@ export default function ReviewFeedbackForm({ agentSlug, agentName, rating }: Rev
   const [errorMessage, setErrorMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  const ratingIsValid = typeof rating === "number" && rating >= 1 && rating <= 4;
   const agentLabel = agentName ?? "General feedback for our team";
-  const ratingLabel = ratingIsValid && rating ? getReviewRatingLabel(rating) : "";
 
   useEffect(() => {
     if (status !== "success") return;
@@ -47,14 +48,15 @@ export default function ReviewFeedbackForm({ agentSlug, agentName, rating }: Rev
     setErrorMessage("");
     setFieldErrors({});
 
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const payload = {
       fullName: getFormValue(formData, "fullName"),
       email: getFormValue(formData, "email"),
       phone: getFormValue(formData, "phone"),
       message: getFormValue(formData, "message"),
       agentSlug,
-      rating,
+      rating: getReviewRatingValue(formData.get("rating")),
       sourcePath: pathname || REVIEW_FEEDBACK_SOURCE_PATH,
     };
 
@@ -98,7 +100,7 @@ export default function ReviewFeedbackForm({ agentSlug, agentName, rating }: Rev
       return;
     }
 
-    event.currentTarget.reset();
+    form.reset();
     setStatus("success");
     setErrorMessage("");
     setFieldErrors({});
@@ -110,50 +112,6 @@ export default function ReviewFeedbackForm({ agentSlug, agentName, rating }: Rev
         ? "border border-red-600 focus:border-red-700 focus:ring-2 focus:ring-red-200"
         : "border border-gray-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
     }`;
-  }
-
-  if (!ratingIsValid || !rating) {
-    return (
-      <>
-        <section className="bg-gradient-to-br from-blue-800 to-blue-600 px-4 py-16 text-white landscape-mobile:py-5">
-          <div className="mx-auto max-w-4xl">
-            <nav aria-label="Breadcrumb" className="mb-4 text-sm text-blue-200 landscape-mobile:mb-2">
-              <Link href="/" className="hover:text-white">
-                Home
-              </Link>
-              <span className="mx-2">/</span>
-              <Link href="/review" className="hover:text-white">
-                Review
-              </Link>
-              <span className="mx-2">/</span>
-              <span>Share Feedback</span>
-            </nav>
-            <h1 className="mb-4 text-4xl font-extrabold leading-tight md:text-5xl landscape-mobile:text-2xl landscape-mobile:leading-snug">
-              Tell Us How We Can Improve
-            </h1>
-            <p className="max-w-3xl text-xl text-blue-100 landscape-mobile:text-base">
-              We&apos;re sorry your experience was not what you expected. Please share what happened so our team can
-              follow up and make it right.
-            </p>
-          </div>
-        </section>
-
-        <section className="bg-white px-4 py-12">
-          <div className="mx-auto max-w-3xl rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-2xl font-bold text-gray-900">Please choose a rating first.</h2>
-            <p className="mt-3 text-base leading-7 text-gray-700">
-              Start on the review page so we can route your feedback to the right place.
-            </p>
-            <Link
-              href="/review"
-              className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-700 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-blue-800"
-            >
-              Go to Review Page
-            </Link>
-          </div>
-        </section>
-      </>
-    );
   }
 
   return (
@@ -172,11 +130,11 @@ export default function ReviewFeedbackForm({ agentSlug, agentName, rating }: Rev
             <span>Share Feedback</span>
           </nav>
           <h1 className="mb-4 text-4xl font-extrabold leading-tight md:text-5xl landscape-mobile:text-2xl landscape-mobile:leading-snug">
-            Tell Us How We Can Improve
+            Share private feedback
           </h1>
           <p className="max-w-3xl text-xl text-blue-100 landscape-mobile:text-base">
-            We&apos;re sorry your experience was not what you expected. Please share what happened so our team can
-            follow up and make it right.
+            Tell our Spokane team about your appointment. This message goes directly to our office.
+            {" "}You can also <a href={GOOGLE_REVIEW_URL} className="underline">write a public Google review</a>.
           </p>
         </div>
       </section>
@@ -218,9 +176,25 @@ export default function ReviewFeedbackForm({ agentSlug, agentName, rating }: Rev
 
                 <div className="sm:col-span-2">
                   <label htmlFor="review-rating" className="mb-1 block text-sm font-medium text-gray-700">
-                    Star rating
+                    Star rating <span className="text-red-600">*</span>
                   </label>
-                  <input id="review-rating" value={ratingLabel} readOnly className={getFieldClassName(false)} />
+                  <select
+                    id="review-rating"
+                    name="rating"
+                    required
+                    defaultValue={rating && isInternalFeedbackRating(rating) ? rating : ""}
+                    aria-invalid={Boolean(fieldErrors.rating)}
+                    aria-describedby={fieldErrors.rating ? "review-rating-error" : undefined}
+                    className={getFieldClassName(Boolean(fieldErrors.rating))}
+                  >
+                    <option value="">Choose a rating</option>
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <option key={value} value={value}>{getReviewRatingLabel(value)}</option>
+                    ))}
+                  </select>
+                  {fieldErrors.rating ? (
+                    <p id="review-rating-error" className="mt-2 text-sm text-red-700" role="alert">{fieldErrors.rating}</p>
+                  ) : null}
                 </div>
 
                 <div className="sm:col-span-2">

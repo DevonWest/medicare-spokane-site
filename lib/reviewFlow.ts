@@ -40,14 +40,14 @@ export function sanitizeReviewSlug(raw: string | undefined | null): string | und
 export function getReviewRatingValue(raw: unknown): number | undefined {
   if (typeof raw === "number" && Number.isInteger(raw)) return raw;
   if (typeof raw === "string" && raw.trim()) {
-    const parsed = Number.parseInt(raw, 10);
+    const parsed = Number(raw);
     return Number.isInteger(parsed) ? parsed : undefined;
   }
   return undefined;
 }
 
 export function isInternalFeedbackRating(rating: number): boolean {
-  return Number.isInteger(rating) && rating >= 1 && rating <= 4;
+  return Number.isInteger(rating) && rating >= 1 && rating <= 5;
 }
 
 export function getReviewRatingLabel(rating: number): string {
@@ -86,7 +86,7 @@ export function validateReviewFeedbackInput(input: ReviewFeedbackInput): ReviewF
   }
 
   if (!isInternalFeedbackRating(input.rating ?? NaN)) {
-    errors.rating = "Please choose a rating between 1 and 4 stars.";
+    errors.rating = "Please choose a rating between 1 and 5 stars.";
   }
 
   const message = sanitizeReviewString(input.message);
@@ -105,13 +105,7 @@ export function validateReviewFeedbackInput(input: ReviewFeedbackInput): ReviewF
   };
 }
 
-export function getReviewRatingDestination(agentSlug: string | undefined, rating: number): string {
-  if (rating === 5) return GOOGLE_REVIEW_URL;
-
-  const params = new URLSearchParams();
-  const cleanAgentSlug = sanitizeReviewSlug(agentSlug);
-  if (cleanAgentSlug) params.set("agent", cleanAgentSlug);
-  params.set("rating", String(rating));
-
-  return `/review/feedback?${params.toString()}`;
+export function getPrivateFeedbackPath(agentSlug?: string): string {
+  const slug = sanitizeReviewSlug(agentSlug);
+  return slug ? `${REVIEW_FEEDBACK_SOURCE_PATH}?agent=${slug}` : REVIEW_FEEDBACK_SOURCE_PATH;
 }

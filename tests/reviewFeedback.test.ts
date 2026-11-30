@@ -96,27 +96,27 @@ test("feedback API rejects a missing message", async () => {
   });
 });
 
-test("feedback API rejects rating 5 because five-star reviews go to Google", async () => {
+test("feedback API rejects ratings above 5", async () => {
   const { handleReviewFeedbackPost } = await loadReviewFeedbackModules();
   const response = await handleReviewFeedbackPost(
     makeRequest({
       ...makeValidPayload(),
-      rating: 5,
+      rating: 6,
     }),
   );
 
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), {
     ok: false,
-    error: "Please choose a rating between 1 and 4 stars.",
+    error: "Please choose a rating between 1 and 5 stars.",
   });
 });
 
-test("feedback API stores valid 1-4 star feedback", async () => {
+test("feedback API stores private feedback with a five-star rating", async () => {
   const { handleReviewFeedbackPost } = await loadReviewFeedbackModules();
   const addedDocs: Array<Record<string, unknown>> = [];
 
-  const response = await handleReviewFeedbackPost(makeRequest(makeValidPayload()), {
+  const response = await handleReviewFeedbackPost(makeRequest({ ...makeValidPayload(), rating: 5 }), {
     submitReviewFeedback: async (payload) => {
       addedDocs.push(payload as Record<string, unknown>);
       return { ok: true, id: "feedback_123", crmSyncStatus: "synced" };
@@ -131,7 +131,7 @@ test("feedback API stores valid 1-4 star feedback", async () => {
   });
   assert.equal(addedDocs.length, 1);
   assert.equal(addedDocs[0]?.fullName, "Jane Doe");
-  assert.equal(addedDocs[0]?.rating, 3);
+  assert.equal(addedDocs[0]?.rating, 5);
   assert.equal(addedDocs[0]?.agentSlug, "kristi-wright");
 });
 

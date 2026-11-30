@@ -66,7 +66,7 @@ export default function ResourcesPage() {
                   className="rounded-2xl border border-blue-200 bg-white p-5 transition-colors hover:border-blue-400"
                 >
                   <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-                    {update.publishedLabel} · {update.spokaneStatusLabel}
+                    Updated <time dateTime={update.modifiedDate}>{update.modifiedLabel}</time> · {update.spokaneStatusLabel}
                   </p>
                   <h3 className="mt-2 text-lg font-semibold text-gray-900">{update.shortTitle}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-gray-700">{update.summary}</p>

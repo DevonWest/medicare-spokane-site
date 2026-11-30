@@ -1,3 +1,4 @@
+import type { ArticlePath } from "./articleAttribution";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { cleanString, normalizeEmail, normalizePhone } from "./leadValidation";
 import { CRM_SYNC_STATUS, SITE_SOURCE } from "./leadConstants";
@@ -11,6 +12,7 @@ export interface LeadFirestoreDocumentInput {
   message?: string;
   source: string;
   sourcePath?: string;
+  articlePath?: ArticlePath;
   referrer?: string;
   utm?: UtmParams;
   clientSubmittedAt?: string;
@@ -56,6 +58,7 @@ export function buildLeadFirestoreDocument(payload: LeadFirestoreDocumentInput, 
     message: messageClean ?? null,
     source: payload.source,
     sourcePath: cleanString(payload.sourcePath) ?? null,
+    articlePath: payload.articlePath,
     referrer: cleanString(payload.referrer) ?? null,
     utm: utm && Object.keys(utm).length ? utm : null,
     clientSubmittedAt: cleanString(payload.clientSubmittedAt) ?? null,

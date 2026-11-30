@@ -21,6 +21,8 @@
 
 import "server-only";
 
+import { isArticlePath, type ArticlePath } from "./articleAttribution";
+
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import type { DocumentReference, Firestore } from "firebase-admin/firestore";
 import {
@@ -43,6 +45,7 @@ import type { UtmParams } from "./utm";
 export interface LeadAttribution {
   /** Pathname of the page the form was submitted from (e.g. "/contact"). */
   sourcePath?: string;
+  articlePath?: ArticlePath;
   /** `document.referrer` at submit time, if available. */
   referrer?: string;
   /** Parsed UTM parameters captured from the visitor's session. */
@@ -285,7 +288,10 @@ export async function submitLeadWithDeps(payload: LeadPayload, deps: SubmitLeadD
             crmSyncStatus: crmSyncStatus ?? "unknown",
           });
           return {
-            ...(await syncLeadToCrm(doc.ref, payload, submitCrmLeadFormImpl, crmSyncAttempts)),
+            ...(await syncLeadToCrm(doc.ref, {
+              ...payload,
+              articlePath: isArticlePath(existing.articlePath) ? existing.articlePath : undefined,
+            }, submitCrmLeadFormImpl, crmSyncAttempts)),
             duplicate: true,
           };
         }

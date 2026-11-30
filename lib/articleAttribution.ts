@@ -2,15 +2,19 @@
 export const ARTICLE_PATHS = [
   "/providence-health-plan-ending-2027-washington",
   "/costco-scan-medicare-spokane",
+  "/providence-medicare-advantage-plans-spokane",
+  "/medicare-supplements",
   "/unitedhealthcare-providence-medicare-advantage-2027-spokane",
   "/multicare-rockwood-clinic-closures-spokane",
   "/spokane-medicare-provider-networks",
 ] as const;
 
+export type ArticlePath = typeof ARTICLE_PATHS[number];
+
 const storageKey = "spokane:last-article";
 const maxAgeMs = 30 * 60 * 1000;
 
-export function isArticlePath(path: unknown): path is typeof ARTICLE_PATHS[number] {
+export function isArticlePath(path: unknown): path is ArticlePath {
   return typeof path === "string" && ARTICLE_PATHS.some((article) => article === path);
 }
 
@@ -23,7 +27,7 @@ export function rememberArticle(path: string): void {
   }
 }
 
-export function lastArticlePath(): string | undefined {
+export function lastArticlePath(): ArticlePath | undefined {
   if (typeof window === "undefined") return undefined;
   if (isArticlePath(window.location.pathname)) return window.location.pathname;
   try {
