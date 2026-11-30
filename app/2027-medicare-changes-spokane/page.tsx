@@ -67,7 +67,7 @@ const itemsWeTrack = [
   },
   {
     title: "Official availability records",
-    body: "When the next plan year becomes available in Medicare's official tools, those records take priority over early reports.",
+    body: "We check Medicare Plan Compare and carrier documents for plans offered in a reader’s ZIP code.",
   },
   {
     title: "Meaningful local changes",
@@ -136,7 +136,7 @@ export default function MedicareChangesSpokane2027Page() {
                 className="block rounded-2xl border border-blue-200 bg-blue-50 p-6 transition-colors hover:border-blue-400 hover:bg-blue-100"
               >
                 <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
-                  Updated {update.modifiedLabel} · {update.spokaneStatusLabel}
+                  Updated <time dateTime={update.modifiedDate}>{update.modifiedLabel}</time> · {update.spokaneStatusLabel}
                 </p>
                 <h3 className="mt-2 text-2xl font-bold text-gray-900">{update.shortTitle}</h3>
                 <p className="mt-3 leading-relaxed text-gray-700">{update.summary}</p>
@@ -178,7 +178,7 @@ export default function MedicareChangesSpokane2027Page() {
             change before it appears in official materials.
           </p>
           <p className="mt-4 text-lg leading-relaxed text-gray-700">
-            When 2027 information is released, confirm availability for your ZIP code through{" "}
+            Confirm which 2027 plans are available in your ZIP code through{" "}
             <a
               href="https://www.medicare.gov/plan-compare/"
               target="_blank"

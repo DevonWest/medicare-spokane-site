@@ -219,6 +219,34 @@ test("POST returns 400 when request validation fails", async () => {
   assert.equal((await response.json()).ok, false);
 });
 
+test("POST preserves only recognized articles on the saved lead and its CRM submission", async () => {
+  const { handleLeadPost, submitLeadWithDeps } = await loadLeadModules();
+  const { buildCrmFormSubmissionPayload } = await import("../lib/crmPayload");
+  for (const path of [
+    "/medicare-supplements",
+    "/providence-medicare-advantage-plans-spokane",
+    "/contact?email=private@example.com",
+  ]) {
+    const expected = path.includes("?") ? undefined : path;
+    const store = createFakeFirestore();
+    let crmPayload: Record<string, unknown> | undefined;
+    const response = await handleLeadPost(makeLeadRequest({ ...makeLeadPayload(), articlePath: path }), {
+      submitLead: (lead) => submitLeadWithDeps(lead, {
+        getFirestoreAdmin: () => store.db as never,
+        submitCrmLeadForm: async (input) => {
+          crmPayload = buildCrmFormSubmissionPayload(input);
+          return { ok: true, contactId: "crm_456" };
+        },
+      }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(store.addedDocs.length, 1);
+    assert.equal(store.addedDocs[0].articlePath, expected);
+    assert.deepEqual(crmPayload?.metadata, expected ? { articlePath: expected } : undefined);
+    assert.equal(crmPayload?.sourcePath, "/contact");
+  }
+});
+
 test("POST preserves the paid AEP source and categorical CRM note", async () => {
   const { handleLeadPost } = await loadLeadModules();
   let receivedPayload: LeadPayload | undefined;

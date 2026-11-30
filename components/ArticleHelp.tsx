@@ -3,8 +3,8 @@ import { siteConfig, telHref } from "@/lib/site";
 
 const topics = {
   providence: {
-    heading: "Need help preparing for a Medicare coverage change?",
-    description: "Our local licensed agents can help you understand your next steps and prepare for a Medicare coverage review. New and existing clients are welcome.",
+    heading: "Need help comparing coverage when your Providence plan ends?",
+    description: "Our Spokane agents can help you compare the plans we represent using your doctors, prescriptions and pharmacy. New and existing clients are welcome.",
     direction: "For a question about a Providence notice or your current policy, use the member-service number on your insurance card. Our team can help with reviewing your Medicare options.",
   },
   supplement: {

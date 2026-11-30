@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
 import PageHero from "@/components/PageHero";
+import ReviewOptions from "@/components/ReviewOptions";
 import { siteConfig } from "@/lib/site";
 import { getActiveReviewableTeamMembers, getTeamMemberSlug } from "@/lib/team";
 
 export const metadata: Metadata = {
   title: "Review Our Medicare Team | Medicare in Spokane",
   description:
-    "Choose the Medicare in Spokane team member you worked with so your review or feedback reaches the right person.",
+    "Share your experience with Health Insurance Options in Spokane in a Google review, or send feedback privately to our team.",
   alternates: { canonical: `${siteConfig.url}/review` },
   robots: {
     index: true,
@@ -23,13 +24,15 @@ export default function ReviewPage() {
   return (
     <>
       <PageHero
-        title="Who Would You Like to Review?"
-        subtitle="Select the person you worked with so we can make sure your feedback gets to the right place."
+        title="Review your Spokane appointment"
+        subtitle="Thank you for meeting with our team. We welcome an honest account of your experience, whether you enrolled in a plan or came in with a question."
         crumbs={[{ href: "/", label: "Home" }, { label: "Review" }]}
       />
 
       <section className="bg-white px-4 py-12">
         <div className="mx-auto max-w-6xl">
+          <ReviewOptions />
+          <h2 className="mb-5 mt-12 text-2xl font-bold text-gray-900">Choose an agent to give individual feedback</h2>
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {members.map((member) => {
               const firstName = member.name.split(" ")[0];

@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { getAllLocalMedicarePaths } from "@/lib/cities";
-import { getMarketUpdateSitemapEntries } from "@/lib/marketUpdates";
+import { getMarketUpdateSitemapEntries, getMarketUpdatesNewestFirst } from "@/lib/marketUpdates";
 import {
   PROVIDER_NETWORK_CHECKED_AT,
   PROVIDENCE_CHECKED_AT,
@@ -12,12 +12,13 @@ import { getAllZips } from "@/lib/zips";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
+  const latestMarketUpdate = getMarketUpdatesNewestFirst()[0].modifiedDate;
   // Only emit lastModified when an editorial date is tracked below or in the
   // market-update registry. Deployment time is not a content update.
   const getLocalPagePriority = (path: string) => (path === "/medicare-spokane" ? 0.9 : 0.8);
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, changeFrequency: "weekly", priority: 1.0 },
+    { url: baseUrl, lastModified: latestMarketUpdate, changeFrequency: "weekly", priority: 1.0 },
     { url: `${baseUrl}/our-team`, changeFrequency: "monthly", priority: 0.85 },
     {
       url: `${baseUrl}${siteConfig.editorialStandardsPath}`,
@@ -25,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
     { url: `${baseUrl}/medicare-advantage`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/medicare-supplements`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/medicare-supplements`, lastModified: "2026-11-29", changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/medicare-part-d`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/medicare-stevens-county`, lastModified: "2026-09-05", changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/compare-medicare-options`, changeFrequency: "weekly", priority: 0.9 },
@@ -61,6 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/medicare-appointment-checklist`,
+      lastModified: "2026-11-29",
       changeFrequency: "weekly",
       priority: 0.7,
     },
@@ -109,7 +111,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     { url: `${baseUrl}/2027-medicare-costs`, lastModified: "2026-11-20", changeFrequency: "yearly", priority: 0.8 },
-    { url: `${baseUrl}/resources`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/resources`, lastModified: latestMarketUpdate, changeFrequency: "monthly", priority: 0.8 },
     {
       url: `${baseUrl}/health-insurance-spokane`,
       changeFrequency: "monthly",
@@ -135,7 +137,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.65,
     },
-    { url: `${baseUrl}/contact`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}/contact`, lastModified: "2026-11-29", changeFrequency: "monthly", priority: 0.7 },
   ];
 
   const localPages: MetadataRoute.Sitemap = getAllLocalMedicarePaths().map((path) => ({

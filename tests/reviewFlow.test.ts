@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ReviewPage from "../app/review/page";
+import ReviewRatingPage from "../app/review/rating/page";
 import {
+  getPrivateFeedbackPath,
   GOOGLE_REVIEW_URL,
-  getReviewRatingDestination,
   validateReviewFeedbackInput,
 } from "../lib/reviewFlow";
 import {
@@ -14,19 +18,21 @@ import {
   getTeamMemberSlug,
 } from "../lib/team";
 
-test("5-star rating redirects to the Google review page", () => {
-  assert.equal(getReviewRatingDestination("kristi-wright", 5), GOOGLE_REVIEW_URL);
+test("office and agent invitations both offer Google and private feedback before asking for a rating", async () => {
+  const office = renderToStaticMarkup(createElement(ReviewPage));
+  const agentPage = await ReviewRatingPage({ searchParams: Promise.resolve({ agent: "kristi-wright" }) });
+  const agent = renderToStaticMarkup(agentPage);
+
+  assert.ok(office.includes(`href="${GOOGLE_REVIEW_URL}"`));
+  assert.ok(office.includes('href="/review/feedback"'));
+  assert.ok(agent.includes(`href="${GOOGLE_REVIEW_URL}"`));
+  assert.ok(agent.includes('href="/review/feedback?agent=kristi-wright"'));
+  assert.doesNotMatch(office + agent, /[?&]rating=/);
 });
 
-test("1-4 star ratings go to the internal feedback page with rating and agent params", () => {
-  assert.equal(
-    getReviewRatingDestination("kristi-wright", 4),
-    "/review/feedback?agent=kristi-wright&rating=4",
-  );
-  assert.equal(
-    getReviewRatingDestination("kristi-wright", 1),
-    "/review/feedback?agent=kristi-wright&rating=1",
-  );
+test("private feedback is available for the office and individual agents without a prior rating", () => {
+  assert.equal(getPrivateFeedbackPath(), "/review/feedback");
+  assert.equal(getPrivateFeedbackPath("Kristi Wright"), "/review/feedback?agent=kristi-wright");
 });
 
 test("reviewable team members include the active agents and exclude retired or non-reviewable staff", () => {
@@ -109,7 +115,7 @@ test("team initials helper ignores extra spaces", () => {
   assert.equal(getTeamMemberInitials("  Denise   Chan "), "DC");
 });
 
-test("review feedback validation rejects rating 5 for internal feedback", () => {
+test("review feedback validation accepts rating 5 for private feedback", () => {
   const validation = validateReviewFeedbackInput({
     fullName: "Jane Doe",
     email: "jane@example.com",
@@ -118,6 +124,5 @@ test("review feedback validation rejects rating 5 for internal feedback", () => 
     sourcePath: "/review/feedback",
   });
 
-  assert.equal(validation.ok, false);
-  assert.equal(validation.errors.rating, "Please choose a rating between 1 and 4 stars.");
+  assert.equal(validation.ok, true);
 });

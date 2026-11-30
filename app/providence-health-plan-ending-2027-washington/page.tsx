@@ -17,6 +17,9 @@ const marketUpdate = getMarketUpdateByPath(pagePath) ?? (() => {
 
 const providenceStatusUrl =
   "https://www.providencehealthplan.com/about-providence/providence-news/status-update";
+const providenceNoticeUrl = "https://www.noticeregistry.com/oregon/notice/other-309149";
+const providenceGroupUrl =
+  "https://www.providencehealthplan.com/medicare/medicare-advantage-plans/group-options";
 const medicareEnrollmentUrl = "https://www.medicare.gov/health-drug-plans/open-enrollment";
 const washingtonOicUrl =
   "https://www.insurance.wa.gov/about-us/news/2026/thirteen-health-insurers-request-average-224-rate-increase-2027-individual-market";
@@ -26,16 +29,15 @@ const washingtonHealthplanfinderUrl =
 export const metadata: Metadata = {
   title: "Providence Health Plan 2027 Changes in Washington",
   description:
-    "Providence confirms Medicare Advantage ends December 31, 2026. Existing Medicare Supplement policies continue for members in good standing. Washington update.",
+    "Providence Medicare Advantage ends December 31, 2026. See Spokane members’ enrollment options after December 7 and the separate Medicare Supplement deadline.",
   alternates: { canonical: pageUrl },
   openGraph: {
     title: marketUpdate.title,
-    description:
-      "Providence Medicare Advantage will not be offered in 2027. Existing Medicare Supplement policies remain active for members in good standing. Includes a link to the separate UHC network announcement.",
+    description: marketUpdate.summary,
     url: pageUrl,
     type: "article",
     publishedTime: `${marketUpdate.publishedDate}T09:00:00-07:00`,
-    modifiedTime: `${marketUpdate.modifiedDate}T09:00:00-07:00`,
+    modifiedTime: marketUpdate.modifiedDate,
   },
 };
 
@@ -84,6 +86,8 @@ const articleSchema = {
       publisher: { "@type": "Organization", name: "Providence Health Plan" },
     },
     providenceStatusUrl,
+    providenceNoticeUrl,
+    providenceGroupUrl,
     washingtonOicUrl,
     washingtonHealthplanfinderUrl,
     medicareEnrollmentUrl,
@@ -92,7 +96,7 @@ const articleSchema = {
 
 const confirmedChanges = [
   "Providence confirms CMS approved withdrawal of its 2027 Medicare Advantage bid. Medicare Advantage operations will end after 2026, and current member coverage remains in effect through December 31, 2026.",
-  "Existing Providence Medicare Supplement policies remain active for members in good standing. New Medicare Supplement sales have been closed since July 1, 2026.",
+  "Providence Health Assurance says its Medicare Supplement policies will end March 31, 2027. Members should check their individual letters for replacement rights and dates.",
   "Individual and family policies will be discontinued effective January 1, 2027.",
   "Washington's insurance regulator confirms Providence Health Plan will not offer individual coverage in the state for 2027.",
   "Providence says small-group plans will end at the end of 2026, with advance notice to employer group sponsors.",
@@ -101,7 +105,7 @@ const confirmedChanges = [
 const pendingDetails = [
   "Providence will provide additional transition information, timelines, and resources. Members should keep their official notices for instructions that apply to their coverage.",
   "Some large-group or employer arrangements may continue into 2027, so employees should rely on information from their employer.",
-  "A replacement plan's provider network, prescriptions, premium, deductible, and out-of-pocket costs cannot be assumed before 2027 options are released.",
+  "Check each 2027 plan’s provider directory, drug list and costs for your county. Confirm your doctor’s office address and your pharmacy before enrolling.",
 ];
 
 export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
@@ -124,7 +128,7 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
 
       <PageHero
         title="Providence Health Plan 2027 Changes in Washington: What Spokane Members Should Know"
-        subtitle="Providence confirms Medicare Advantage will end after 2026. Existing Medicare Supplement policies remain active for members in good standing. Washington individual and family coverage is also ending."
+        subtitle="Providence Medicare Advantage ends December 31, 2026. Providence Medicare Supplement coverage continues through March 31, 2027. Find the next step for the coverage on your card."
         crumbs={[
           { href: "/", label: "Home" },
           { href: "/resources", label: "Resources" },
@@ -143,21 +147,45 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
               <time dateTime={marketUpdate.modifiedDate}>{marketUpdate.modifiedLabel}</time>
             </p>
 
-            <UhcProvidenceUpdate />
-
-            <div className="mt-7 rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-amber-950">
-              <p className="text-sm font-semibold uppercase tracking-wider text-amber-800">
-                September 9 update: Medicare Advantage exit confirmed
+            <section id="medicare-advantage-deadlines" className="mt-7 rounded-2xl border border-blue-200 bg-blue-50 p-6 text-slate-900">
+              <h2 className="text-2xl font-bold">What should I do if my Providence Medicare Advantage plan is ending?</h2>
+              <p className="mt-3 leading-relaxed">
+                Start with your letter and insurance card. If Providence Health Assurance issued
+                your Medicare Advantage plan, coverage ends December 31, 2026. If your card names
+                another insurer and you see a Providence doctor, use our{" "}
+                <Link href="/providence-medicare-advantage-plans-spokane" className="font-semibold text-blue-700 underline">
+                  guide to Medicare plans accepted by Providence in Spokane
+                </Link>.
               </p>
-              <p className="mt-3 text-xl font-bold">
-                Providence Medicare Advantage coverage continues through December 31, 2026,
-                and will not be offered in 2027.
+              <h3 className="mt-5 text-xl font-semibold">Through December 7, 2026</h3>
+              <p className="mt-2 leading-relaxed">
+                Compare your 2027 options in{" "}
+                <a href="https://www.medicare.gov/plan-compare/" className="font-semibold text-blue-700 underline">
+                  Medicare Plan Compare
+                </a>{" "}
+                using your ZIP code, doctors, prescriptions and pharmacy. If the new plan
+                receives your enrollment request by December 7 during Medicare Open
+                Enrollment, coverage starts January 1.
+              </p>
+              <h3 className="mt-5 text-xl font-semibold">What if I’m reading this after December 7?</h3>
+              <p className="mt-2 leading-relaxed">
+                Providence’s market-exit notice gives affected Medicare Advantage members a
+                special enrollment period from November 1, 2026, through January 31, 2027.
+                To start a new plan January 1, submit your request by December 31 and confirm
+                the effective date with the new plan. A January enrollment generally starts
+                February 1. If you missed the deadline in your notice, call 1-800-MEDICARE
+                to ask whether another enrollment right applies.
               </p>
               <p className="mt-3 leading-relaxed">
-                Existing Medicare Supplement policies remain active for members in good standing.
-                This does not mean Providence hospitals or clinics are closing.
+                If your individual plan ends before you join a replacement Medicare Advantage
+                plan, you return to Original Medicare on January 1. Check your prescription
+                coverage separately. You may need a Part D plan. If you get retiree coverage
+                through an employer or union, ask the benefits administrator about a replacement
+                plan, deadlines and any subsidy before making an individual election.
               </p>
-            </div>
+            </section>
+            <ArticleHelp topic="providence" compact />
+            <UhcProvidenceUpdate />
 
             <div className="mt-10 max-w-3xl space-y-5 text-lg leading-relaxed text-gray-700">
               <h2 className="text-3xl font-bold text-gray-900">What Providence announced</h2>
@@ -169,9 +197,10 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                 2026. Current members retain coverage through December 31, 2026.
               </p>
               <p>
-                The same communication says existing Medicare Supplement policies remain active
-                for members in good standing. Those plans have been closed to new sales since
-                July 1, 2026. Providence reported no additional Supplement changes at this time.
+                Providence later updated its guidance for people with a Providence Medicare
+                Supplement (Medigap) policy. Its October announcement says all of those policies
+                will end March 31, 2027. Keep your notice and check the dates for obtaining
+                replacement coverage before canceling your current policy.
               </p>
               <p>
                 Providence Health Plan announced that it will transition out of most health
@@ -194,7 +223,6 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
               </p>
             </div>
 
-            <ArticleHelp topic="providence" compact />
           </div>
         </section>
 
@@ -296,7 +324,7 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                 <h2 className="text-xl font-bold text-gray-900">Individual or family coverage</h2>
                 <p className="mt-3 leading-relaxed text-gray-700">
                   Review our Spokane guide for comparing networks, prescriptions, costs, and
-                  financial-help eligibility before 2027 enrollment opens.
+                  financial-help eligibility for the 2027 enrollment period.
                 </p>
                 <Link
                   href="/individual-family-health-insurance-spokane"
@@ -308,10 +336,9 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
               <div className="rounded-2xl border border-blue-200 bg-blue-50 p-6">
                 <h2 className="text-xl font-bold text-gray-900">Medicare coverage</h2>
                 <p className="mt-3 leading-relaxed text-gray-700">
-                  If you have Providence Medicare Advantage, prepare to review replacement
-                  coverage for January 1, 2027. Gather your doctors, prescriptions, and pharmacies
-                  now, then compare available 2027 options during the applicable enrollment period.
-                  Existing Providence Supplement members should not assume their policies are ending.
+                  Use the guide below to check which Spokane doctors and hospitals appear
+                  in the network for the plan you are considering. For a Providence Medicare
+                  Supplement policy, ask about replacement Medigap coverage starting April 1, 2027.
                 </p>
                 <Link
                   href="/providence-medicare-advantage-plans-spokane"
@@ -338,8 +365,8 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                   <p className="mt-2 leading-relaxed text-gray-700">
                     Providence is leaving most insurance lines, but the timing and outcome differ
                     by coverage type. Individual and family coverage is confirmed to end after
-                    2026, as is Medicare Advantage. Existing Medicare Supplement policies remain
-                    active for members in good standing. Some employer arrangements have separate terms.
+                    2026, as is Medicare Advantage. Medicare Supplement coverage ends March 31,
+                    2027. Some employer arrangements have separate terms.
                   </p>
                 </div>
                 <div>
@@ -358,9 +385,10 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                     Are existing Providence Medicare Supplement policies ending too?
                   </h3>
                   <p className="mt-2 leading-relaxed text-gray-700">
-                    Providence says existing policies remain active for members in good standing.
-                    Medicare Supplement plans closed to new sales on July 1, 2026. The September 9
-                    communication does not announce termination of existing Supplement policies.
+                    Yes. Providence says coverage under its Medicare Supplement policies ends
+                    March 31, 2027. If this is the policy you have, follow your individual
+                    letter and ask about guaranteed-issue rights and the effective date
+                    of a replacement Supplement.
                   </p>
                 </div>
                 <div>
@@ -383,9 +411,8 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
               <ul className="mt-4 space-y-3 text-gray-700">
                 <li>
                   <strong>Providence Health Plan producer communication received September 9, 2026</strong>
-                  {" "}— reviewed by our agency for CMS approval, the December 31 Medicare Advantage
-                  coverage end date, and continuation of existing Medicare Supplement policies.
-                  This is newer than the August wording on the public status page reviewed for this update.
+                  {" "}confirmed CMS approval of the Medicare Advantage withdrawal and the
+                  December 31 end date. Providence later announced the separate Medicare Supplement end date.
                 </li>
                 <li>
                   <a
@@ -396,7 +423,17 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                   >
                     Providence Health Plan&apos;s official coverage transition update
                   </a>{" "}
-                  for the company&apos;s confirmed and pending changes by coverage type.
+                  for the Medicare Advantage end date and the October update on Medicare Supplement policies.
+                </li>
+                <li>
+                  <a href={providenceNoticeUrl} className="font-semibold text-blue-700 hover:underline">
+                    Providence’s market-exit notice published November 4
+                  </a>{" "}
+                  names the special enrollment dates for affected Medicare Advantage members.{" "}
+                  <a href={providenceGroupUrl} className="font-semibold text-blue-700 hover:underline">
+                    Providence’s retiree coverage guidance
+                  </a>{" "}
+                  explains how the month of enrollment affects the start date.
                 </li>
                 <li>
                   <a
@@ -447,10 +484,14 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
             <div>
               <h2 className="text-xl font-bold text-gray-900">Update log</h2>
               <p className="mt-3 leading-relaxed text-gray-700">
+                <time dateTime="2026-11-29">November 29, 2026</time> — Added the
+                special enrollment dates in Providence’s public notice and corrected the earlier
+                Medicare Supplement information after Providence announced the March 31, 2027 end date.
+              </p>
+              <p className="mt-3 leading-relaxed text-gray-700">
                 <time dateTime="2026-09-09">September 9, 2026</time> — Updated from Providence&apos;s
                 producer communication confirming CMS approval and the end of Medicare Advantage
-                operations after 2026. Clarified that existing Medicare Supplement policies remain
-                active for members in good standing and new sales closed July 1, 2026.
+                operations after 2026. Reported the July 1, 2026 closure of new Supplement sales.
               </p>
               <p className="mt-3 leading-relaxed text-gray-700">
                 <time dateTime="2026-08-22">August 22, 2026</time> — Updated the Medicare Advantage

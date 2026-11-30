@@ -1,3 +1,4 @@
+import type { ArticlePath } from "./articleAttribution";
 import { CRM_PUBLIC_FORM_SLUG } from "./crmPaths";
 import { readRecordString } from "./runtimeValues";
 import { SITE_SOURCE } from "./leadConstants";
@@ -13,6 +14,7 @@ export interface CrmLeadInput {
   message?: string;
   source: string;
   sourcePath?: string;
+  articlePath?: ArticlePath;
   referrer?: string;
   utm?: UtmParams;
   clientSubmittedAt?: string;
@@ -68,6 +70,7 @@ export function buildCrmFormSubmissionPayload(lead: CrmLeadInput): Record<string
     zip: cleanString(lead.zip),
     message: cleanString(lead.message),
     sourcePath: cleanString(lead.sourcePath),
+    metadata: lead.articlePath ? { articlePath: lead.articlePath } : undefined,
     referrer: cleanString(lead.referrer),
     utm: lead.utm,
     clientSubmittedAt: cleanString(lead.clientSubmittedAt),

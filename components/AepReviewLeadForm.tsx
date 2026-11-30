@@ -11,6 +11,7 @@ import {
   isAepHelpType,
 } from "@/lib/aepLead";
 import { trackFormStart, trackLeadConversion } from "@/lib/analytics";
+import { lastArticlePath } from "@/lib/articleAttribution";
 import { buildLeadRequestPayload, type LeadFormFields } from "@/lib/leadPayload";
 import { submitLeadRequest } from "@/lib/leadSubmissionClient";
 import { validateLead, validateLeadRequest } from "@/lib/leadValidation";
@@ -116,6 +117,7 @@ export default function AepReviewLeadForm() {
     const requestPayload = buildLeadRequestPayload({
       fields,
       source,
+      articlePath: lastArticlePath(),
       sourcePath: typeof window !== "undefined" ? window.location.pathname : "/spokane-aep-review",
       referrer: typeof document !== "undefined" ? document.referrer || undefined : undefined,
       utm: Object.keys(utm).length ? utm : undefined,

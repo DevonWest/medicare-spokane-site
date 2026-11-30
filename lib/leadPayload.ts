@@ -1,3 +1,4 @@
+import type { ArticlePath } from "./articleAttribution";
 import type { LeadSource } from "./leadSources";
 import type { UtmParams } from "./utm";
 import { contactReason } from "./contactReasons";
@@ -13,6 +14,7 @@ export interface LeadFormFields {
 export interface LeadRequestPayload extends LeadFormFields {
   source: LeadSource;
   sourcePath: string;
+  articlePath?: ArticlePath;
   referrer?: string;
   utm?: UtmParams;
   clientSubmittedAt: string;
@@ -37,6 +39,7 @@ export function buildLeadRequestPayload({
   fields,
   source,
   sourcePath,
+  articlePath,
   referrer,
   utm,
   clientSubmittedAt,
@@ -44,6 +47,7 @@ export function buildLeadRequestPayload({
   fields: LeadFormFields;
   source: LeadSource;
   sourcePath: string;
+  articlePath?: ArticlePath;
   referrer?: string;
   utm?: UtmParams;
   clientSubmittedAt: string;
@@ -52,6 +56,7 @@ export function buildLeadRequestPayload({
     ...fields,
     source,
     sourcePath,
+    ...(articlePath && { articlePath }),
     referrer,
     utm,
     clientSubmittedAt,

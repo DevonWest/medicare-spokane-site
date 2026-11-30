@@ -6,7 +6,7 @@ import LeadForm from "@/components/LeadForm";
 import { siteConfig, telHref } from "@/lib/site";
 
 const directionsHref =
-  "https://www.google.com/maps/search/?api=1&query=Providence%20Medical%20Building%20820%20South%20McClellan%20Spokane%20WA%2099204";
+  "https://www.google.com/maps/dir/?api=1&destination=Health+Insurance+Options+LLC%2C+820+S+McClellan+St%2C+Spokane+WA+99204&destination_place_id=ChIJQ2-bhXsYnlQRZDAugqU3coU";
 
 export const metadata: Metadata = {
   title: "Spokane Medicare Office | Contact Health Insurance Options",
@@ -60,7 +60,7 @@ export default function ContactPage() {
                     Meet with a licensed local insurance agent in person.
                   </h2>
                   <p className="mt-4 max-w-2xl text-lg leading-relaxed text-gray-700">
-                    Our office is located inside the Providence Medical Building in Spokane. You can
+                    Our office is on the lower level of the Providence Medical Building, suite LL-10. You can
                     meet with a licensed insurance agent in person or request help by phone. Learn
                     more about the local questions we can help with in our{" "}
                     <Link href="/medicare-spokane" className="font-semibold text-blue-700 hover:underline">
@@ -149,8 +149,7 @@ export default function ContactPage() {
                 </div>
                 <h3 className="mt-4 text-2xl font-bold text-gray-900">Office map & directions</h3>
                 <p className="mt-3 text-base leading-relaxed text-gray-700">
-                  Located inside the Providence Medical Building. Use Google Maps for turn-by-turn
-                  directions to our Spokane office.
+                  Use Google Maps for directions to 820 South McClellan Street. Inside the Providence Medical Building, look for suite LL-10 on the lower level.
                 </p>
                 <div className="mt-5 rounded-2xl border border-dashed border-blue-200 bg-white p-5 text-gray-700">
                   <p className="font-semibold text-gray-900">{siteConfig.address.buildingName}</p>

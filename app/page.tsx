@@ -10,7 +10,7 @@ import OfficeLocationTrust from "@/components/OfficeLocationTrust";
 import ProcessSection from "@/components/ProcessSection";
 import TeamPreviewGrid from "@/components/TeamPreviewGrid";
 import TrustBenefits from "@/components/TrustBenefits";
-import { getLatestMarketUpdate, marketUpdatesHub } from "@/lib/marketUpdates";
+import { getMarketUpdatesNewestFirst, marketUpdatesHub } from "@/lib/marketUpdates";
 import { siteConfig, telHref } from "@/lib/site";
 import { getHomepageTeamPreviewMembers } from "@/lib/team";
 
@@ -69,7 +69,7 @@ const whatHappensNextSteps: string[] = [
   "There is no cost or obligation.",
 ];
 
-const latestMarketUpdate = getLatestMarketUpdate();
+const latestMarketUpdates = getMarketUpdatesNewestFirst().slice(0, 2);
 
 export default function HomePage() {
   const previewMembers = getHomepageTeamPreviewMembers();
@@ -223,38 +223,41 @@ export default function HomePage() {
       <section className="border-b border-amber-200 bg-amber-50 px-4 py-8">
         <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-amber-800">
-              Spokane Medicare and insurance updates
-            </p>
-            <h2 className="mt-2 text-2xl font-bold text-gray-900">
-              Follow timely local coverage news
+            <h2 className="text-2xl font-bold text-gray-900">
+              Spokane Medicare changes for 2027
             </h2>
-            <p className="mt-2 leading-relaxed text-gray-700">
-              Read current Medicare alerts and track health insurance changes confirmed for
-              Spokane County or Washington.
-            </p>
+            <ul className="mt-4 space-y-3 font-semibold text-blue-700">
+              <li>
+                <Link href="/providence-medicare-advantage-plans-spokane" className="hover:underline">
+                  Which Medicare Advantage plans does Providence accept in Spokane for 2027?
+                </Link>
+              </li>
+              <li>
+                <Link href="/providence-health-plan-ending-2027-washington" className="hover:underline">
+                  What should I do if my Providence Medicare Advantage plan is ending?
+                </Link>
+              </li>
+            </ul>
             <Link
               href={marketUpdatesHub.path}
               className="mt-4 inline-block font-semibold text-blue-700 hover:underline"
             >
-              View all Spokane coverage market updates →
+              View all Spokane coverage updates
             </Link>
           </div>
-          <Link
-            href={latestMarketUpdate.path}
-            className="rounded-2xl border border-amber-200 bg-white p-6 transition-all hover:border-blue-300 hover:shadow-md"
-          >
-            <p className="text-sm font-semibold text-amber-800">
-              Latest update · {latestMarketUpdate.publishedLabel}
-            </p>
-            <h3 className="mt-2 text-xl font-bold text-gray-900">
-              {latestMarketUpdate.shortTitle}
-            </h3>
-            <p className="mt-3 leading-relaxed text-gray-700">
-              {latestMarketUpdate.summary}
-            </p>
-            <span className="mt-4 inline-block font-semibold text-blue-700">Read the update →</span>
-          </Link>
+          <ul className="divide-y divide-amber-200 rounded-2xl border border-amber-200 bg-white">
+            {latestMarketUpdates.map((update) => (
+              <li key={update.path}>
+                <Link href={update.path} className="block rounded-2xl p-5 hover:bg-amber-50">
+                  <p className="text-sm font-semibold text-amber-800">
+                    Updated <time dateTime={update.modifiedDate}>{update.modifiedLabel}</time>
+                  </p>
+                  <h3 className="mt-1 text-lg font-bold text-gray-900">{update.shortTitle}</h3>
+                  <p className="mt-2 leading-relaxed text-gray-700">{update.summary}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

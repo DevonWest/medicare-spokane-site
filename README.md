@@ -335,23 +335,16 @@ Runs lightweight unit tests for the pure validation/dedupe helpers in `lib/leadV
 
 ## Analytics & conversion tracking
 
-Tracking is **opt-in** via `NEXT_PUBLIC_GTM_ID`. When that variable is set, the layout loads Google Tag Manager via `@next/third-parties/google` once for the whole app, and successful lead-form submissions push a privacy-friendly conversion event onto the `dataLayer`:
+Production uses the direct GA4 stream configured by `NEXT_PUBLIC_GA_MEASUREMENT_ID`. Public page views include the sanitized page URL and referrer. For search-driven requests, use the GA4 Landing page report, filter the session channel to Organic Search, and select `generate_lead` as the key event. Compare Google organic clicks for the same URLs and dates in Search Console.
 
-```js
-{
-  event: "generate_lead",          // GA4 recommended event name
-  lead_source: "homepage",          // which form was used
-  had_message: "no",                 // boolean as string
-  site_env: "production",
-  utm_source, utm_medium, utm_campaign, utm_term, utm_content   // when present
-}
-```
+| Measurement | Source and meaning |
+|---|---|
+| Completed help requests | `generate_lead` fires after the server saves a new request. Failed and duplicate submissions do not count. |
+| Article-assisted requests | `article_path` is the most recent recognized guide visited on the tab within 30 minutes, including the Providence, Costco/SCAN and Medigap guides. Register it as an event-scoped custom dimension in GA4 to report on it. Use GA4's Landing page dimension for the session entrance. |
+| Phone taps | `phone_click` records clicks on the agency phone link. Use the phone provider's answered-call records to count connected calls. |
+| Booked reviews | Count confirmed calendar appointments in the CRM. A website lead or phone tap alone does not confirm an appointment. Saved website leads carry `articlePath`; the CRM receives it in the form submission's `metadata.articlePath` so staff can match an attributed submission to its contact and appointment. |
 
-**Privacy guarantees** (enforced in `lib/analytics.ts`):
-
-- Name, email, phone, ZIP, free-text message body, and IP address are **never** sent to GTM/GA4.
-- Only structural metadata (form ID, env, UTM tags) is forwarded.
-- Map `generate_lead` to a Conversion / Google Ads conversion inside GTM — no extra code needed.
+The website sends no form names, email addresses, phone numbers, medical information or lead IDs as analytics event parameters.
 
 ## Operational endpoints
 

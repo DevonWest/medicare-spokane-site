@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { submitLead, type LeadPayload } from "@/lib/leads";
 import { getFirebaseAdminEnvSummary } from "@/lib/firebase-admin";
 import { getSafeErrorDetails } from "@/lib/leadLogging";
+import { isArticlePath } from "@/lib/articleAttribution";
 import type { LeadRequestPayload } from "@/lib/leadPayload";
 import { LEAD_SOURCES, type LeadSource } from "@/lib/leadSources";
 import { cleanString, validateLeadRequest } from "@/lib/leadValidation";
@@ -82,6 +83,7 @@ export async function handleLeadPost(
     message: clip(body.message, 2000),
     source,
     sourcePath: clip(body.sourcePath, 500),
+    articlePath: isArticlePath(body.articlePath) ? body.articlePath : undefined,
     referrer: clip(body.referrer, 500),
     utm: sanitizeUtm(body.utm),
     clientSubmittedAt: clip(body.clientSubmittedAt, 40),

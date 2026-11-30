@@ -21,7 +21,9 @@ export const marketUpdatesHub = {
   shortTitle: "Spokane 2027 Coverage Market Updates",
   description:
     "Track confirmed 2027 Medicare and health insurance market announcements for Spokane County and Washington, with clear labels for what remains unconfirmed.",
-  modifiedDate: "2026-11-22",
+  get modifiedDate() {
+    return get2027MarketUpdatesNewestFirst()[0].modifiedDate;
+  },
 };
 
 /**
@@ -84,13 +86,13 @@ export const marketUpdates: readonly MarketUpdate[] = [
       "Providence Health Plan 2027 Changes in Washington: What Spokane Members Should Know",
     shortTitle: "Providence Health Plan 2027 Changes in Washington",
     summary:
-      "Providence confirms Medicare Advantage will end after 2026. Existing Medicare Supplement policies remain active for members in good standing; Washington individual coverage is also ending.",
+      "Providence Medicare Advantage ends December 31, 2026. See when to choose replacement coverage and why Providence Medicare Supplement members have a different deadline.",
     publishedDate: "2026-08-19",
     publishedLabel: "August 19, 2026",
-    modifiedDate: "2026-09-21",
-    modifiedLabel: "September 21, 2026",
+    modifiedDate: "2026-11-29",
+    modifiedLabel: "November 29, 2026",
     spokaneStatus: "confirmed",
-    spokaneStatusLabel: "Medicare Advantage exit confirmed; existing Supplements continue",
+    spokaneStatusLabel: "Medicare Advantage ends December 31, 2026. Supplements end March 31, 2027.",
   },
   {
     path: "/costco-scan-medicare-spokane",
@@ -111,17 +113,10 @@ export const marketUpdates: readonly MarketUpdate[] = [
 export function getMarketUpdatesNewestFirst(): readonly MarketUpdate[] {
   return [...marketUpdates].sort(
     (left, right) =>
+      right.modifiedDate.localeCompare(left.modifiedDate) ||
       right.publishedDate.localeCompare(left.publishedDate) ||
       left.title.localeCompare(right.title),
   );
-}
-
-export function getLatestMarketUpdate(): MarketUpdate {
-  const [latest] = getMarketUpdatesNewestFirst();
-  if (!latest) {
-    throw new Error("At least one Spokane market update must be configured.");
-  }
-  return latest;
 }
 
 export function get2027MarketUpdatesNewestFirst(): readonly MarketUpdate[] {

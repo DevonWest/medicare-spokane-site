@@ -365,6 +365,12 @@ export default function CostcoScanMedicareSpokanePage() {
                 approved premiums, discounts and benefits with what you already have.
               </p>
               <p className="mt-4 text-lg leading-relaxed text-gray-700">
+                To see what you can compare today, read our{" "}
+                <Link href="/medicare-supplements#spokane-plan-g-n-costs" className="font-semibold text-blue-700 underline">
+                  Spokane County Plan G and Plan N cost comparison
+                </Link>. It shows approved premiums and how office visit copays affect the annual cost.
+              </p>
+              <p className="mt-4 text-lg leading-relaxed text-gray-700">
                 Our{" "}
                 <Link href={marketUpdatesHub.path} className="font-semibold text-blue-700 hover:underline">
                   2027 Spokane Medicare changes tracker

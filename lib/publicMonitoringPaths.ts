@@ -9,6 +9,10 @@ export const publicMonitoringPaths = [
   ...new Set([
     ...getMarketUpdateMonitoringPaths(),
     ...getProviderNetworkMonitoringPaths(),
+    "/",
+    "/resources",
+    "/contact",
+    "/medicare-appointment-checklist",
     "/2027-medicare-costs",
     "/medicare-advantage",
     "/medicare-spokane",
