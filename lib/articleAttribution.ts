@@ -1,5 +1,7 @@
 // Only public, known article paths may be stored or sent to analytics.
 export const ARTICLE_PATHS = [
+  "/medigap-premium-increase-spokane",
+  "/doctor-leaving-medicare-advantage-network-spokane",
   "/providence-health-plan-ending-2027-washington",
   "/costco-scan-medicare-spokane",
   "/providence-medicare-advantage-plans-spokane",

@@ -58,7 +58,10 @@ export default function MedicareCostsPage() {
             These federal amounts apply in Spokane and across the country. If you have Medicare
             Advantage, your plan sets the amount you pay for hospital stays and other covered care.
             If you have Original Medicare with a Medicare Supplement, your policy may pay some of
-            the deductibles and coinsurance shown below.
+            the deductibles and coinsurance shown below. If the letter about a higher premium came
+            from your Supplement insurer, use our{" "}
+            <Link href="/medigap-premium-increase-spokane" className={linkStyle}>Medigap rate notice checklist</Link>{" "}
+            to compare that bill with other policies.
           </p>
           <a href="/guides/2027-medicare-costs.pdf" download className="mt-4 inline-block rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">
             Download the two-page cost guide (PDF)

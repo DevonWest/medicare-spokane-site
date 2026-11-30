@@ -1,3 +1,4 @@
+import { spokaneDecisionGuides } from "@/lib/spokaneDecisionGuides";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CTASection from "@/components/CTASection";
@@ -26,7 +27,14 @@ export const metadata: Metadata = {
 };
 
 export default function ResourcesPage() {
-  const resourceSections = getKnowledgeSections();
+  const resourceSections = getKnowledgeSections().map(section => ({
+    ...section,
+    items: section.id === "reviewing-coverage"
+      ? [...section.items, ...spokaneDecisionGuides.map(guide => ({
+          path: guide.path, title: guide.title, summary: guide.description, ctaLabel: "Read guide",
+        }))]
+      : section.items,
+  }));
   const officialResources = getFeaturedKnowledgeSources();
   const marketUpdates = getMarketUpdatesNewestFirst();
 

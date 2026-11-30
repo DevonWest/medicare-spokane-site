@@ -137,6 +137,7 @@ export default function ProvidenceMedicareAdvantagePlansSpokanePage() {
         <div className="mx-auto max-w-5xl">
           <h2 id="verify-plan" className="text-2xl font-bold text-slate-950">Check your plan before you enroll</h2>
           <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">Have your plan name, doctor’s name and clinic address handy. Ask the carrier, “Is this doctor at this address in my network for 2027?” Then call the clinic to confirm it can see you under that plan.</p>
+          <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">If your doctor is leaving and you already have an appointment, use our <Link href="/doctor-leaving-medicare-advantage-network-spokane" className={linkClass}>network change call checklist</Link> to ask about that visit before comparing plans.</p>
           <p className="mt-4"><Link href={reviewPath} className={linkClass}>Request a no-cost plan review</Link> or call <a href={telHref} className={linkClass}>{siteConfig.phone}</a>.</p>
           <h3 className="mt-8 font-bold text-slate-900">Provider and insurer sources</h3>
           <ul className="mt-2 space-y-2">
