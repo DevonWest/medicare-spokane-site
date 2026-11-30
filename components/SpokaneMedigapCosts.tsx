@@ -51,6 +51,11 @@ export default function SpokaneMedigapCosts() {
           high-deductible version of Plan G, the annual threshold is $2,950 in 2026 and $3,050 in 2027.
           The table shows standard Plan G. Budget separately for your Part B premium and any drug coverage.
         </p>
+        <p>
+          If your insurer just raised your premium, use our{" "}
+          <Link href="/medigap-premium-increase-spokane" className={sourceLink}>rate notice checklist</Link>{" "}
+          to compare a replacement quote with your new bill.
+        </p>
         <p className="text-base">
           <a href="https://www.insurance.wa.gov/sites/default/files/2025-04/medicare-supp-plans.pdf" className={sourceLink}>
             Washington’s approved Medigap premium chart (PDF)

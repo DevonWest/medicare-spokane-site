@@ -11,6 +11,8 @@ export const publicMonitoringPaths = [
     ...getProviderNetworkMonitoringPaths(),
     "/",
     "/resources",
+    "/medigap-premium-increase-spokane",
+    "/doctor-leaving-medicare-advantage-network-spokane",
     "/contact",
     "/medicare-appointment-checklist",
     "/2027-medicare-costs",

@@ -117,6 +117,7 @@ export default function UnitedHealthcareProvidence2027Page() {
             <h2 id="ongoing-treatment" className="text-3xl font-bold text-gray-900">What if I am in ongoing treatment?</h2>
             <p className="mt-4">UHC describes temporary continuity-of-care protection for qualifying serious or complex treatment. Call the number on your member card about eligibility and approval. Its notice also confirms emergency care at the in-network benefit level. <a href={uhcNotice} className={linkClass}>Read the care provisions.</a></p>
             <p className="mt-4">Tell your care team about any appointments or procedures scheduled for next year. Ask the plan to explain the approved time period, providers and services in writing. Keep that response with your coverage notices.</p>
+            <p className="mt-4">Already have a visit or procedure scheduled? Use our <Link href="/doctor-leaving-medicare-advantage-network-spokane" className={linkClass}>call checklist for a doctor leaving your Medicare Advantage network</Link> before deciding whether to keep your plan.</p>
           </section>
 
           <section aria-labelledby="review-steps">

@@ -1,3 +1,4 @@
+import { spokaneDecisionGuides } from "@/lib/spokaneDecisionGuides";
 import { MetadataRoute } from "next";
 import { getAllLocalMedicarePaths } from "@/lib/cities";
 import { getMarketUpdateSitemapEntries, getMarketUpdatesNewestFirst } from "@/lib/marketUpdates";
@@ -18,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const getLocalPagePriority = (path: string) => (path === "/medicare-spokane" ? 0.9 : 0.8);
 
   const staticPages: MetadataRoute.Sitemap = [
+    ...spokaneDecisionGuides.map(guide => ({ url: baseUrl + guide.path, lastModified: guide.published })),
     { url: baseUrl, lastModified: latestMarketUpdate, changeFrequency: "weekly", priority: 1.0 },
     { url: `${baseUrl}/our-team`, changeFrequency: "monthly", priority: 0.85 },
     {

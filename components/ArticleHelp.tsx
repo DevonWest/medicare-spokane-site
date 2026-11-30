@@ -2,6 +2,16 @@ import Link from "next/link";
 import { siteConfig, telHref } from "@/lib/site";
 
 const topics = {
+  rateNotice: {
+    heading: "Would a different Medigap policy lower your bill?",
+    description: "Bring your plan letter and new monthly premium. A local licensed agent can compare the policies we represent for your Spokane-area ZIP code and requested start date.",
+    direction: "Keep your notice handy for the conversation. The contact form only needs enough information for us to reach you.",
+  },
+  careNotice: {
+    heading: "Would a different Medicare plan work with your care team?",
+    description: "A Spokane agent can help you compare the plans we represent using your doctors, facilities and preferred pharmacy. Have your next appointment date handy when we talk.",
+    direction: "Your insurer handles requests to cover scheduled care. Ask your care team about treatment timing. Please leave medical details and member numbers off the contact form.",
+  },
   providence: {
     heading: "Need help comparing coverage when your Providence plan ends?",
     description: "Our Spokane agents can help you compare the plans we represent using your doctors, prescriptions and pharmacy. New and existing clients are welcome.",
@@ -23,9 +33,11 @@ const topics = {
 export default function ArticleHelp({
   topic,
   compact = false,
+  action = "Request a Medicare Coverage Review",
 }: {
   topic: keyof typeof topics;
   compact?: boolean;
+  action?: string;
 }) {
   const copy = topics[topic];
 
@@ -45,7 +57,7 @@ export default function ArticleHelp({
       <p className="mt-2 text-base leading-7">Serving Spokane and surrounding Eastern Washington communities. No cost or obligation.</p>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <Link href="/contact#contact-form" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-5 py-3 text-base font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-          Request a Medicare Coverage Review
+          {action}
         </Link>
         <a href={telHref} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-700 bg-white px-5 py-3 text-base font-semibold text-blue-800 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
           Call our insurance team: {siteConfig.phone}
