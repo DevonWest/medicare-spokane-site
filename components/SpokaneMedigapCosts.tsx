@@ -10,14 +10,12 @@ export default function SpokaneMedigapCosts() {
           What do Plan G and Plan N cost in Spokane County?
         </h2>
         <p>
-          Washington’s October 8, 2026 rate chart lists these Asuris Northwest Health premiums for
-          people age 65 and older in Spokane County. The rates took effect April 1, 2026. This is
-          one insurer’s example. Check the price for your ZIP code, payment method, discounts and
+          Washington’s October 8, 2026 Medigap chart lists these monthly premiums for Insurance Company of North America (INA) for people age 65 and older. Check the price for your ZIP code, payment method, discounts and
           coverage start date, especially if you are shopping for 2027.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse bg-white text-left text-base leading-6">
-            <caption className="sr-only">Asuris Medicare Supplement premiums for Spokane County residents age 65 and older</caption>
+            <caption className="sr-only">Insurance Company of North America (INA) monthly and annualized premiums for Washington residents age 65 and older</caption>
             <thead className="bg-blue-100 text-gray-950">
               <tr>
                 <th scope="col" className="p-3">Medigap policy</th>
@@ -28,20 +26,20 @@ export default function SpokaneMedigapCosts() {
             <tbody>
               <tr className="border-b border-slate-200">
                 <th scope="row" className="p-3">Standard Plan G</th>
-                <td className="p-3">$394</td>
-                <td className="p-3">$4,728</td>
+                <td className="p-3">$257</td>
+                <td className="p-3">$3,084</td>
               </tr>
               <tr>
                 <th scope="row" className="p-3">Plan N</th>
-                <td className="p-3">$294</td>
-                <td className="p-3">$3,528</td>
+                <td className="p-3">$191</td>
+                <td className="p-3">$2,292</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          At these rates, Plan N saves $1,200 in premiums over 12 months. For example, four office
-          visits with a $20 Plan N copay each would use $80 of that saving, leaving $1,120 if all
+          At these rates, Plan N saves $792 in premiums over 12 months. For example, four office
+          visits with a $20 Plan N copay each would use $80 of that saving, leaving $712 if all
           other costs were equal. Your result depends on your care. Plan N can also charge up to
           $50 for an emergency room visit without inpatient admission and leaves you responsible
           for any Part B excess charges. Both plans leave you responsible for the Part B deductible.
