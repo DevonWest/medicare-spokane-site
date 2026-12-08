@@ -11,7 +11,7 @@ import ProviderNetworkDirectory from "@/components/ProviderNetworkDirectory";
 import UhcProvidenceUpdate from "@/components/UhcProvidenceUpdate";
 import {
   PROVIDER_NETWORK_CHECKED_AT,
-  PROVIDENCE_CHECKED_AT,
+  evergreenPlanSource,
   PROVIDER_NETWORK_CHECKED_LABEL,
   PROVIDER_NETWORK_GUIDE_PATH,
   providerNetworkSources,
@@ -24,7 +24,7 @@ const pageUrl = `${siteConfig.url}${PROVIDER_NETWORK_GUIDE_PATH}`;
 export const metadata: Metadata = {
   title: "Spokane Medicare Provider Networks and 2027 Providence Plans",
   description:
-    "Check 2027 Providence Medicare plans and 2026 provider network listings for MultiCare, Rockwood, Inland Imaging and CHAS Health in Spokane.",
+    "Check 2027 Providence and MultiCare Evergreen Medicare Advantage information, plus dated network listings for Rockwood, Inland Imaging and CHAS Health in Spokane.",
   alternates: { canonical: pageUrl },
   openGraph: {
     title: "Spokane Medicare Provider Networks and 2027 Providence Plans",
@@ -43,7 +43,7 @@ const collectionSchema = {
   name: "Spokane Medicare Advantage Provider Network Guide",
   description:
     "A locally maintained guide to Medicare Advantage carrier participation at major Spokane and Inland Northwest health systems.",
-  dateModified: PROVIDENCE_CHECKED_AT,
+  dateModified: evergreenPlanSource.checkedAt,
   isPartOf: {
     "@type": "WebSite",
     "@id": `${siteConfig.url}#website`,

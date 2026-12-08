@@ -42,7 +42,16 @@ export const PROVIDER_NETWORK_CHECKED_LABEL = "August 25, 2026";
 export const PROVIDENCE_CHECKED_AT = "2026-11-22" as const;
 export const PROVIDENCE_CHECKED_LABEL = "November 22, 2026";
 
+export const evergreenPlanSource = {
+  id: "multicare-evergreen-2027",
+  title: "Spokane County Evergreen HMO plan documents and provider directory",
+  publisher: "MultiCare Health Plan",
+  url: "https://www.multicarehealthplan.com/explore-to-enroll/",
+  checkedAt: "2026-12-07",
+} as const;
+
 export const providerNetworkSources: readonly ProviderNetworkSource[] = [
+  evergreenPlanSource,
   {
     id: "uhc-providence-2027",
     title: "Providence Health in Oregon and Washington: 2027 network announcement",
@@ -333,6 +342,15 @@ export const providerNetworkEntries: readonly ProviderNetworkEntry[] = [
     detail:
       "Check the SCAN directory and call your Providence clinic about the exact plan and location.",
     sourceIds: ["providence-washington-medicare"],
+  },
+  {
+    id: "multicare-evergreen",
+    systemId: "multicare-spokane",
+    carrier: "MultiCare Health Plan",
+    status: "listed",
+    productScope: "2027 Evergreen Enhanced and Evergreen Essential HMOs",
+    detail: "MultiCare Health Plan serves Spokane County. Check the exact clinician, office and hospital in the Evergreen directory before scheduling care.",
+    sourceIds: [evergreenPlanSource.id],
   },
   {
     id: "multicare-aetna",

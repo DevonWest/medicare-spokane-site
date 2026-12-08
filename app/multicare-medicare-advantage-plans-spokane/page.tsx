@@ -9,6 +9,7 @@ import PageHero from "@/components/PageHero";
 import MedicarePlanNavigation from "@/components/MedicarePlanNavigation";
 import ProviderNetworkDirectory from "@/components/ProviderNetworkDirectory";
 import {
+  evergreenPlanSource,
   PROVIDER_NETWORK_CHECKED_AT,
   PROVIDER_NETWORK_CHECKED_LABEL,
   PROVIDER_NETWORK_GUIDE_PATH,
@@ -21,14 +22,15 @@ const pageUrl = `${siteConfig.url}${pagePath}`;
 export const metadata: Metadata = {
   title: "MultiCare Medicare Plans Accepted in Spokane",
   description:
-    "See 2026 Medicare Advantage products MultiCare and Rockwood list in Spokane, including Humana, SCAN, UnitedHealthcare, Aetna, Regence and Molina D-SNP.",
+    "Do you need MultiCare’s Evergreen HMO to see your Rockwood doctor? Compare Spokane network listings, check your exact plan and find the 2027 provider directory.",
   alternates: { canonical: pageUrl },
   openGraph: {
     title: "MultiCare and Rockwood Medicare Advantage Networks in Spokane",
     description:
-      "A product-specific Spokane guide to Humana, SCAN, UnitedHealthcare, Aetna, Regence and Molina network information.",
+      "Check MultiCare’s 2027 Evergreen HMOs and other insurers’ Spokane network listings for your Rockwood clinician and clinic.",
     url: pageUrl,
     type: "article",
+    modifiedTime: evergreenPlanSource.checkedAt,
   },
 };
 
@@ -79,10 +81,31 @@ export default function MultiCareMedicareAdvantagePlansSpokanePage() {
       />
 
       <main>
+        <section aria-labelledby="evergreen-rockwood" className="bg-white px-4 py-10">
+          <div className="mx-auto max-w-5xl">
+            <h2 id="evergreen-rockwood" className="text-2xl font-bold text-gray-900">Do I need MultiCare’s own Medicare plan to see my Rockwood doctor?</h2>
+            <p className="mt-4 text-lg leading-relaxed text-gray-700">
+              No. If you have Medicare Advantage, first ask your current insurer whether your doctor participates
+              at the Rockwood office you use for 2027. Other insurers contract with MultiCare. Your doctor can
+              participate in some of an insurer’s plans and be outside the network for others.
+            </p>
+            <p className="mt-4 leading-relaxed text-gray-700">
+              MultiCare Health Plan also offers two of its own HMOs in Spokane County for 2027:
+              {" "}<strong>Evergreen Enhanced (H6194-001)</strong> and <strong>Evergreen Essential (H6194-002)</strong>.
+              If you are comparing either plan, look up your doctor by name and street address.
+              Check any hospital or specialist you use separately, then confirm with the office.
+            </p>
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold text-blue-800 underline">
+              <a href="https://multicarehp.healthsparq.com/healthsparq/public/">Find a provider in the Evergreen network</a>
+              <a href={evergreenPlanSource.url}>Read MultiCare’s 2027 plan documents</a>
+            </p>
+            <p className="mt-3 text-sm text-gray-600">Evergreen plan documents checked <time dateTime={evergreenPlanSource.checkedAt}>December 7, 2026</time>.</p>
+          </div>
+        </section>
         <section aria-labelledby="rockwood-closure-update" className="border-b border-blue-200 bg-blue-50 px-4 py-8">
           <div className="mx-auto max-w-5xl">
             <h2 id="rockwood-closure-update" className="text-2xl font-bold text-gray-900">
-              New: selected Rockwood clinics closing in late 2026
+              Which Rockwood clinic locations are affected by the 2026 closures?
             </h2>
             <p className="mt-3 text-lg leading-relaxed text-gray-700">
               MultiCare has announced closures affecting the Primary Care Access Clinic,
@@ -97,7 +120,7 @@ export default function MultiCareMedicareAdvantagePlansSpokanePage() {
         <section className="bg-white px-4 py-12">
           <div className="mx-auto max-w-5xl">
             <p className="text-sm text-gray-500">
-              Sources checked{" "}
+              Other insurers’ 2026 network listings checked{" "}
               <time dateTime={PROVIDER_NETWORK_CHECKED_AT}>{PROVIDER_NETWORK_CHECKED_LABEL}</time>
             </p>
             <div className="mt-6 rounded-2xl border-2 border-amber-200 bg-amber-50 p-7">

@@ -40,7 +40,7 @@ export default function MedicarePlanNavigation({ currentPath }: { currentPath?: 
           ))}
         </div>
         <p className="mt-6 leading-relaxed text-gray-700">
-          {currentPath !== "/medicare-annual-enrollment-spokane" ? <>
+          {currentPath && currentPath !== "/medicare-annual-enrollment-spokane" ? <>
             Preparing for fall enrollment? <Link href="/medicare-annual-enrollment-spokane" className="font-semibold text-blue-800 underline">See AEP dates and your review checklist</Link>.{" "}
           </> : null}
           Live north of Spokane? Read our <Link href="/medicare-stevens-county" className="font-semibold text-blue-800 underline">Stevens County Medicare guide</Link> for Colville, Chewelah, and nearby communities.

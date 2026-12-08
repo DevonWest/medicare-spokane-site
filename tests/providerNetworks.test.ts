@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import sitemap from "../app/sitemap";
 import {
+  evergreenPlanSource,
   PROVIDER_NETWORK_CHECKED_AT,
   PROVIDENCE_CHECKED_AT,
   PROVIDER_NETWORK_GUIDE_PATH,
@@ -41,6 +42,10 @@ test("provider network sources use current HTTPS evidence", () => {
     .flatMap((entry) => entry.sourceIds));
   for (const source of providerNetworkSources) {
     assert.match(source.url, /^https:\/\//);
+    if (source.id === evergreenPlanSource.id) {
+      assert.equal(source.checkedAt, "2026-12-07");
+      continue;
+    }
     assert.equal(source.checkedAt, providenceSources.has(source.id) ? PROVIDENCE_CHECKED_AT : PROVIDER_NETWORK_CHECKED_AT);
   }
 });

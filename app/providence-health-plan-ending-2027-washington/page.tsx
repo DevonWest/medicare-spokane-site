@@ -17,6 +17,7 @@ const marketUpdate = getMarketUpdateByPath(pagePath) ?? (() => {
 
 const providenceStatusUrl =
   "https://www.providencehealthplan.com/about-providence/providence-news/status-update";
+const providenceSupplementUrl = "https://www.providencehealthplan.com/medicare/medicare-supplement-plans/contact-and-forms";
 const providenceNoticeUrl = "https://www.noticeregistry.com/oregon/notice/other-309149";
 const providenceGroupUrl =
   "https://www.providencehealthplan.com/medicare/medicare-advantage-plans/group-options";
@@ -86,6 +87,7 @@ const articleSchema = {
       publisher: { "@type": "Organization", name: "Providence Health Plan" },
     },
     providenceStatusUrl,
+    providenceSupplementUrl,
     providenceNoticeUrl,
     providenceGroupUrl,
     washingtonOicUrl,
@@ -157,24 +159,16 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                   guide to Medicare plans accepted by Providence in Spokane
                 </Link>.
               </p>
-              <h3 className="mt-5 text-xl font-semibold">Through December 7, 2026</h3>
-              <p className="mt-2 leading-relaxed">
-                Compare your 2027 options in{" "}
-                <a href="https://www.medicare.gov/plan-compare/" className="font-semibold text-blue-700 underline">
-                  Medicare Plan Compare
-                </a>{" "}
-                using your ZIP code, doctors, prescriptions and pharmacy. If the new plan
-                receives your enrollment request by December 7 during Medicare Open
-                Enrollment, coverage starts January 1.
-              </p>
-              <h3 className="mt-5 text-xl font-semibold">What if I’m reading this after December 7?</h3>
+              <h3 className="mt-5 text-xl font-semibold">Choosing a replacement after December 7</h3>
               <p className="mt-2 leading-relaxed">
                 Providence’s market-exit notice gives affected Medicare Advantage members a
                 special enrollment period from November 1, 2026, through January 31, 2027.
                 To start a new plan January 1, submit your request by December 31 and confirm
                 the effective date with the new plan. A January enrollment generally starts
                 February 1. If you missed the deadline in your notice, call 1-800-MEDICARE
-                to ask whether another enrollment right applies.
+                to ask whether another enrollment right applies. Use{" "}
+                <a href="https://www.medicare.gov/plan-compare/" className="font-semibold text-blue-700 underline">Medicare Plan Compare</a>{" "}
+                to check replacement plans against your ZIP code, doctors, prescriptions and pharmacy.
               </p>
               <p className="mt-3 leading-relaxed">
                 If your individual plan ends before you join a replacement Medicare Advantage
@@ -182,6 +176,21 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                 coverage separately. You may need a Part D plan. If you get retiree coverage
                 through an employer or union, ask the benefits administrator about a replacement
                 plan, deadlines and any subsidy before making an individual election.
+              </p>
+            </section>
+            <section id="medicare-supplement-deadlines" className="mt-6 rounded-2xl border border-blue-200 p-6 text-slate-900">
+              <h2 className="text-2xl font-bold">When should I replace my Providence Medicare Supplement?</h2>
+              <p className="mt-3 leading-relaxed">
+                Your Providence policy ends March 31, 2027. To keep Supplement coverage without a gap,
+                ask the new insurer to confirm an <strong>April 1, 2027</strong> start date in writing.
+                Your Original Medicare continues while you remain enrolled, and an existing standalone Part D plan continues separately.
+              </p>
+              <p className="mt-3 leading-relaxed">
+                Keep your termination letter. Providence gives <strong>June 2, 2027</strong> as the last day
+                to use your guaranteed-issue right to enroll in a policy with the same or fewer benefits.
+                That protection lets you enroll without health underwriting. Waiting until June can leave you
+                paying Medicare cost sharing yourself after March 31.{" "}
+                <a href={providenceSupplementUrl} className="font-semibold text-blue-700 underline">Read Providence’s replacement instructions.</a>
               </p>
             </section>
             <ArticleHelp topic="providence" compact />
@@ -386,9 +395,7 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                   </h3>
                   <p className="mt-2 leading-relaxed text-gray-700">
                     Yes. Providence says coverage under its Medicare Supplement policies ends
-                    March 31, 2027. If this is the policy you have, follow your individual
-                    letter and ask about guaranteed-issue rights and the effective date
-                    of a replacement Supplement.
+                    March 31, 2027. See the <a href="#medicare-supplement-deadlines" className="font-semibold text-blue-700 underline">replacement dates for Supplement members</a> and keep your individual notice.
                   </p>
                 </div>
                 <div>
@@ -483,6 +490,10 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
 
             <div>
               <h2 className="text-xl font-bold text-gray-900">Update log</h2>
+              <p className="mt-3 leading-relaxed text-gray-700">
+                <time dateTime="2026-12-07">December 7, 2026</time> — Added Providence’s guaranteed-issue deadline
+                and the effective date needed for continuous Medicare Supplement coverage.
+              </p>
               <p className="mt-3 leading-relaxed text-gray-700">
                 <time dateTime="2026-11-29">November 29, 2026</time> — Added the
                 special enrollment dates in Providence’s public notice and corrected the earlier

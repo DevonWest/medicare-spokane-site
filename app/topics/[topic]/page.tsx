@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getTopicBySlug, getAllTopicSlugs, medicareTopics } from "@/lib/topics";
+import { getTopicBySlug, getAllTopicSlugs, getTopicGuidePath, medicareTopics } from "@/lib/topics";
 import { siteConfig } from "@/lib/site";
 import CTASection from "@/components/CTASection";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
@@ -100,7 +100,7 @@ export default async function TopicPage({ params }: Props) {
             {otherTopics.map((t) => (
               <Link
                 key={t.slug}
-                href={`/topics/${t.slug}`}
+                href={getTopicGuidePath(t.slug)}
                 className="bg-white border border-gray-200 rounded-lg p-4 hover:border-blue-400 transition-colors group"
               >
                 <h3 className="font-semibold text-gray-900 group-hover:text-blue-700 transition-colors text-sm">

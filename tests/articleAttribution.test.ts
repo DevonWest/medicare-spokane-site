@@ -24,6 +24,13 @@ test("article attribution survives navigation and never includes free-form field
     const event = win.dataLayer.map((entry) => Array.from(entry as ArrayLike<unknown>)).find((entry) => entry[1] === "generate_lead");
     assert.equal((event?.[2] as Record<string, string>).article_path, ARTICLE_PATHS[0]);
     assert.equal(JSON.stringify(win.dataLayer).includes("private"), false);
+    for (const path of ["/multicare-medicare-advantage-plans-spokane", "/inland-imaging-medicare-plans-spokane"]) {
+      rememberArticle(path);
+      trackLeadConversion({ kind: "success", data: { ok: true } }, { source: "contact", hadMessage: false });
+      const [, name, params] = Array.from(win.dataLayer.at(-1) as ArrayLike<unknown>);
+      assert.equal(name, "generate_lead");
+      assert.equal((params as Record<string, unknown>).article_path, path);
+    }
     saved = JSON.stringify({ path: ARTICLE_PATHS[0], at: Date.now() - 31 * 60 * 1000 });
     assert.equal(lastArticlePath(), undefined);
     saved = JSON.stringify({ path: "/contact?email=private@example.com", at: Date.now() });
