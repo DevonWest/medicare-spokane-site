@@ -8,6 +8,8 @@ export const ARTICLE_PATHS = [
   "/medicare-supplements",
   "/unitedhealthcare-providence-medicare-advantage-2027-spokane",
   "/multicare-rockwood-clinic-closures-spokane",
+  "/multicare-medicare-advantage-plans-spokane",
+  "/inland-imaging-medicare-plans-spokane",
   "/spokane-medicare-provider-networks",
 ] as const;
 

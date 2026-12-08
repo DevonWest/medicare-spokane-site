@@ -69,7 +69,7 @@ const whatHappensNextSteps: string[] = [
   "There is no cost or obligation.",
 ];
 
-const latestMarketUpdates = getMarketUpdatesNewestFirst().slice(0, 2);
+const latestMarketUpdates = getMarketUpdatesNewestFirst().slice(0, 3);
 
 export default function HomePage() {
   const previewMembers = getHomepageTeamPreviewMembers();
@@ -224,9 +224,14 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">
-              Spokane Medicare changes for 2027
+              Did your plan end, or did your doctor leave the network?
             </h2>
             <ul className="mt-4 space-y-3 font-semibold text-blue-700">
+              <li>
+                <Link href="/doctor-leaving-medicare-advantage-network-spokane" className="hover:underline">
+                  My doctor is leaving my network. Can I keep my appointment?
+                </Link>
+              </li>
               <li>
                 <Link href="/providence-medicare-advantage-plans-spokane" className="hover:underline">
                   Which Medicare Advantage plans does Providence accept in Spokane for 2027?

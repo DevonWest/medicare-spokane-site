@@ -31,6 +31,7 @@ export const publicMonitoringPaths = [
     "/individual-family-health-insurance-spokane",
     "/self-employed-health-insurance-spokane",
     "/supplemental-insurance",
-    "/topics/medicare-for-seniors",
+    "/turning-65-medicare-spokane",
+    "/medicare-airway-heights",
   ]),
 ] as readonly `/${string}`[];

@@ -18,6 +18,9 @@ import { proxy } from "../proxy";
 
 test("legacy redirect map includes required permanent destinations", () => {
   assert.deepEqual(legacyRedirects, {
+    "/topics/medicare-advantage": "/medicare-advantage",
+    "/topics/medicare-for-seniors": "/turning-65-medicare-spokane",
+    "/zip/99001": "/medicare-airway-heights",
     "/about": "/our-team",
     "/home": "/",
     "/lynn-wold": "/our-team",
@@ -38,6 +41,18 @@ test("legacy redirect map includes required permanent destinations", () => {
     "/request-contact": "/contact",
     "/7-things-to-know-about-working-past-65": "/working-past-65-medicare",
   });
+});
+
+test("overlapping Spokane guides point directly to their indexed destinations", () => {
+  const urls = new Set(sitemap().map((entry) => entry.url));
+  for (const [source, destination] of Object.entries(legacyRedirects)) {
+    if (!source.startsWith("/topics/") && !source.startsWith("/zip/")) continue;
+    const response = proxy(new NextRequest(siteConfig.url + source + "?ref=guide"));
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get("location"), siteConfig.url + destination + "?ref=guide");
+    assert.ok(urls.has(siteConfig.url + destination));
+    assert.ok(!urls.has(siteConfig.url + source));
+  }
 });
 
 test("legacy redirect lookup returns canonical destinations and normalizes trailing slashes", () => {

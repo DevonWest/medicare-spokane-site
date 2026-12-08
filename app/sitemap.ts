@@ -4,10 +4,11 @@ import { getAllLocalMedicarePaths } from "@/lib/cities";
 import { getMarketUpdateSitemapEntries, getMarketUpdatesNewestFirst } from "@/lib/marketUpdates";
 import {
   PROVIDER_NETWORK_CHECKED_AT,
-  PROVIDENCE_CHECKED_AT,
+  evergreenPlanSource,
   PROVIDER_NETWORK_GUIDE_PATH,
 } from "@/lib/providerNetworks";
 import { siteConfig } from "@/lib/site";
+import { getLegacyRedirectDestination } from "@/lib/legacyRedirects";
 import { getAllTopicSlugs } from "@/lib/topics";
 import { getAllZips } from "@/lib/zips";
 
@@ -40,19 +41,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}${PROVIDER_NETWORK_GUIDE_PATH}`,
-      lastModified: PROVIDENCE_CHECKED_AT,
+      lastModified: evergreenPlanSource.checkedAt,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/providence-medicare-advantage-plans-spokane`,
-      lastModified: PROVIDENCE_CHECKED_AT,
+      lastModified: "2026-12-07",
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
       url: `${baseUrl}/multicare-medicare-advantage-plans-spokane`,
-      lastModified: "2026-09-05",
+      lastModified: evergreenPlanSource.checkedAt,
       changeFrequency: "weekly",
       priority: 0.85,
     },
@@ -164,8 +165,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticPages,
     ...getMarketUpdateSitemapEntries(),
-    ...topicPages,
     ...localPages,
-    ...zipPages,
+    ...[...topicPages, ...zipPages].filter((entry) => !getLegacyRedirectDestination(new URL(entry.url).pathname)),
   ];
 }

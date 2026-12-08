@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: pageUrl },
-  openGraph: { title, description, url: pageUrl, type: "article", modifiedTime: PROVIDENCE_CHECKED_AT },
+  openGraph: { title, description, url: pageUrl, type: "article", modifiedTime: "2026-12-07" },
   twitter: { card: "summary", title, description },
 };
 
@@ -95,8 +95,12 @@ export default function ProvidenceMedicareAdvantagePlansSpokanePage() {
 
       <section aria-labelledby="plan-changes" className="bg-white px-5 py-10 sm:py-14">
         <div className="mx-auto max-w-5xl">
-          <p className="text-sm font-medium text-slate-600">Reviewed <time dateTime={PROVIDENCE_CHECKED_AT}>{PROVIDENCE_CHECKED_LABEL}</time></p>
+          <p className="text-sm font-medium text-slate-600">Provider list checked <time dateTime={PROVIDENCE_CHECKED_AT}>{PROVIDENCE_CHECKED_LABEL}</time></p>
           <h2 id="plan-changes" className="mt-2 text-3xl font-bold text-slate-950">What changes for my plan?</h2>
+          <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">
+            If Providence Health Assurance sent you a nonrenewal letter, check the <Link href="/providence-health-plan-ending-2027-washington" className={linkClass}>replacement deadlines for Providence members</Link>.
+            If your plan continues and your doctor is leaving its network, use the <Link href="/doctor-leaving-medicare-advantage-network-spokane" className={linkClass}>checklist for an upcoming appointment</Link>.
+          </p>
           <ul className="mt-6 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-300">
             {priorityPlans.map((plan) => (
               <li key={plan.id} className="grid gap-2 px-5 py-5 sm:grid-cols-[1fr_1.6fr] sm:gap-8 sm:px-7">
@@ -110,7 +114,6 @@ export default function ProvidenceMedicareAdvantagePlansSpokanePage() {
           </ul>
           <div className="mt-5 flex flex-wrap gap-x-7 gap-y-3">
             <Link href="/unitedhealthcare-providence-medicare-advantage-2027-spokane" className={linkClass}>UHC network change details</Link>
-            <Link href="/providence-health-plan-ending-2027-washington" className={linkClass}>Providence plan nonrenewal details</Link>
           </div>
         </div>
       </section>

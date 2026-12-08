@@ -172,7 +172,9 @@ test("Providence article distinguishes Medicare Advantage enrollment and the lat
   assert.match(providenceArticle, /datePublished: marketUpdate\.publishedDate/);
   const update = marketUpdates.find((entry) => entry.path === "/providence-health-plan-ending-2027-washington");
   assert.equal(update?.publishedDate, "2026-08-19");
-  assert.equal(update?.modifiedDate, "2026-11-29");
+  assert.equal(update?.modifiedDate, "2026-12-07");
+  assert.match(providenceArticle, /April 1, 2027/);
+  assert.match(providenceArticle, /June 2, 2027/);
   assert.match(providenceArticle, /Providence Medicare Advantage network guide/);
   assert.doesNotMatch(providenceArticle, /potential agreement with another carrier/);
 });

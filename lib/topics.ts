@@ -1,3 +1,5 @@
+import { getLegacyRedirectDestination } from "./legacyRedirects";
+
 export type Topic = {
   title: string;
   slug: string;
@@ -108,6 +110,11 @@ export const medicareTopics: Topic[] = [
 
 export function getTopicBySlug(slug: string): Topic | undefined {
   return medicareTopics.find((t) => t.slug === slug);
+}
+
+export function getTopicGuidePath(slug: string): string {
+  const path = `/topics/${slug}`;
+  return getLegacyRedirectDestination(path) ?? path;
 }
 
 export function getAllTopicSlugs(): string[] {

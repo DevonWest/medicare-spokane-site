@@ -1,6 +1,9 @@
 import { getAllDirectorySlugs, getDirectoryPath } from "./cities";
 
 export const legacyRedirects = {
+  "/topics/medicare-advantage": "/medicare-advantage",
+  "/topics/medicare-for-seniors": "/turning-65-medicare-spokane",
+  "/zip/99001": "/medicare-airway-heights",
   "/about": "/our-team",
   "/home": "/",
   "/lynn-wold": "/our-team",

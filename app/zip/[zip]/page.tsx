@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getLocalMedicarePath } from "@/lib/cities";
 import { getZipArea, getAllZips, spokaneZipAreas } from "@/lib/zips";
-import { medicareTopics } from "@/lib/topics";
+import { getTopicGuidePath, medicareTopics } from "@/lib/topics";
 import { siteConfig } from "@/lib/site";
 import CTASection from "@/components/CTASection";
 
@@ -94,7 +94,7 @@ export default async function ZipPage({ params }: Props) {
           {medicareTopics.slice(0, 4).map((topic) => (
             <Link
               key={topic.slug}
-              href={`/topics/${topic.slug}`}
+              href={getTopicGuidePath(topic.slug)}
               className="flex items-start gap-3 p-4 bg-blue-50 rounded-lg border border-blue-100 hover:border-blue-400 transition-colors group"
             >
               <div className="flex-1">

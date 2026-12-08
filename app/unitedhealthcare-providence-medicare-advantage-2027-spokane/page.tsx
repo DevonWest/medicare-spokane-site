@@ -17,7 +17,7 @@ const update = getMarketUpdateByPath(pagePath) ?? (() => {
 const description = "UHC announces a January 1, 2027 Providence network change. See affected Spokane hospitals, Washington D-SNP exceptions and next steps for your Medicare review.";
 const uhcNotice = "https://www.uhc.com/providencepnw";
 const providenceNotice = "https://blog.providence.org/eastern-washington/changes-to-unitedhealthcare-medicare-advantage-plans-in-washington";
-const enrollmentSource = "https://www.medicare.gov/health-drug-plans/open-enrollment";
+const enrollmentSource = "https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan";
 const linkClass = "font-semibold text-blue-700 underline hover:text-blue-900";
 
 export const metadata: Metadata = {
@@ -55,12 +55,12 @@ const articleSchema = {
 
 const faqs: FAQItem[] = [
   {
-    question: "When can I review and change my Medicare coverage for 2027?",
-    answer: "Medicare Open Enrollment runs October 15 through December 7. Changes made during that period generally take effect January 1. You can gather your doctors, prescriptions and plan notices before enrollment begins.",
+    question: "If I already have Medicare Advantage, what can I change after December 7?",
+    answer: "If you have Medicare Advantage on January 1, you can make one change from January 1 through March 31. You can switch Medicare Advantage plans or return to Original Medicare and join a separate Part D plan. Coverage generally starts the first of the month after the plan receives your request.",
   },
   {
     question: "Can I switch to Original Medicare and buy a Medicare Supplement?",
-    answer: "Medicare Open Enrollment allows a change from Medicare Advantage to Original Medicare, but buying a Medicare Supplement has separate eligibility rules. Check your ability to obtain Medigap coverage and whether you need a separate Part D plan before leaving your current plan.",
+    answer: "When an enrollment period allows you to return to Original Medicare, buying a Medicare Supplement has separate eligibility rules. Check your ability to obtain Medigap coverage and whether you need a separate Part D plan before leaving your current plan.",
   },
 ];
 
@@ -85,6 +85,7 @@ export default function UnitedHealthcareProvidence2027Page() {
             <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-6 text-gray-900">
               <h2 className="text-2xl font-bold">What UHC announced</h2>
               <p className="mt-4">Beginning <strong>January 1, 2027</strong>, Providence will be out of network for UHC individual Medicare Advantage PPO and HMO, group retiree, and Chronic Special Needs Plans. Washington Dual Eligible Special Needs Plans (D-SNP) are the exception. <a href={uhcNotice} className={linkClass}>Read UHC&apos;s official announcement.</a></p>
+              <p className="mt-3">Have a Providence visit scheduled for January? Use the <Link href="/doctor-leaving-medicare-advantage-network-spokane" className={linkClass}>appointment call checklist</Link> to ask UHC about coverage for that visit before changing your care.</p>
             </div>
           </div>
 
@@ -117,7 +118,6 @@ export default function UnitedHealthcareProvidence2027Page() {
             <h2 id="ongoing-treatment" className="text-3xl font-bold text-gray-900">What if I am in ongoing treatment?</h2>
             <p className="mt-4">UHC describes temporary continuity-of-care protection for qualifying serious or complex treatment. Call the number on your member card about eligibility and approval. Its notice also confirms emergency care at the in-network benefit level. <a href={uhcNotice} className={linkClass}>Read the care provisions.</a></p>
             <p className="mt-4">Tell your care team about any appointments or procedures scheduled for next year. Ask the plan to explain the approved time period, providers and services in writing. Keep that response with your coverage notices.</p>
-            <p className="mt-4">Already have a visit or procedure scheduled? Use our <Link href="/doctor-leaving-medicare-advantage-network-spokane" className={linkClass}>call checklist for a doctor leaving your Medicare Advantage network</Link> before deciding whether to keep your plan.</p>
           </section>
 
           <section aria-labelledby="review-steps">
@@ -128,7 +128,7 @@ export default function UnitedHealthcareProvidence2027Page() {
               <li><strong>Check the exact year and plan.</strong> A 2026 directory or a general carrier list cannot establish 2027 participation. Ask both the insurer and the provider about your specific plan and location.</li>
               <li><strong>Compare the whole picture.</strong> Consider access to care, drug coverage and costs together. Our <Link href="/medicare-plan-review-spokane" className={linkClass}>annual Medicare review guide</Link> can help you prepare.</li>
             </ol>
-            <p className="mt-5">Medicare&apos;s annual enrollment period runs <strong>October 15–December 7</strong>, with changes effective January 1. If you are considering Original Medicare and a Supplement, check Medigap eligibility and Part D needs first; they require their own review. <a href={enrollmentSource} className={linkClass}>Medicare explains enrollment choices.</a></p>
+            <p className="mt-5">After December 7, your options depend on your coverage. If you have Medicare Advantage on January 1, you can make one change between <strong>January 1 and March 31, 2027</strong>. You can switch to another Medicare Advantage plan or return to Original Medicare and join a separate Part D plan. The change generally takes effect the first of the month after the plan receives your request. For a January appointment, ask UHC about coverage under the plan you will have on the day of the visit. <a href={enrollmentSource} className={linkClass}>Check Medicare’s enrollment rules.</a></p>
           </section>
 
           <section aria-labelledby="separate-news">
@@ -149,7 +149,7 @@ export default function UnitedHealthcareProvidence2027Page() {
             <ul className="mt-4 list-disc space-y-3 pl-6 text-base">
               <li><a href={providenceNotice} className={linkClass}>Providence’s Washington Medicare Advantage network update</a></li>
               <li><a href={uhcNotice} className={linkClass}>UnitedHealthcare: Providence Health in Oregon and Washington</a></li>
-              <li><a href={enrollmentSource} className={linkClass}>Medicare.gov: Open Enrollment</a></li>
+              <li><a href={enrollmentSource} className={linkClass}>Medicare.gov enrollment periods and effective dates</a></li>
             </ul>
           </section>
           <MarketUpdateLinks currentPath={pagePath} />
