@@ -1,0 +1,163 @@
+import { chromium } from 'playwright-core';
+
+export const source = 'https://findcare.humana.com/';
+export const networks = Object.freeze({
+  home: 'Gold Plus HMO - Home27',
+  washington: 'Gold Plus HMO Washington -Home',
+});
+const clean = s => s.replace(/\s+/g, ' ').trim();
+const same = (a,b) => clean(a).toLowerCase() === clean(b).toLowerCase();
+const requireMatch = value => { if (!value) throw new Error('unverified'); };
+
+export function validNpi(n) {
+  if (!/^[12]\d{9}$/.test(n)) return false;
+  let sum = 24;
+  for (let i=0; i<10; i++) {
+    const digit = Number(n[i]) * (i % 2 ? 1 : 2);
+    sum += digit > 9 ? digit - 9 : digit;
+  }
+  return sum % 10 === 0;
+}
+
+// Explicit field list. Never accept a carrier URL, a client record or a member ID.
+export function parseInput(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) ||
+      Object.keys(data).some(k => !['family','given','zip','network','npi'].includes(k))) return null;
+  const {family,given='',zip,network,npi=''} = data;
+  const name = /^[\p{L}][\p{L}\p{M} '\u2019.-]{0,39}$/u;
+  if (![family,given,zip,network,npi].every(x=>typeof x==='string') ||
+      (network!=="kaiser" && !Object.hasOwn(networks,network)) || !/^98\d{3}$|^99[0-4]\d{2}$/.test(zip) ||
+      !name.test(family.trim()) || family.trim().length<2 || (given && !name.test(given.trim())) ||
+      (npi && !validNpi(npi))) return null;
+  return {family:clean(family),given:clean(given),zip,network,npi};
+}
+
+// Use only the guest flow and its visible labels. One new browser per attempt.
+// Restrict subrequests too, especially to keep metadata and local services unreachable.
+export async function openBrowser() {
+  return chromium.launch({
+    executablePath:process.env.CHROMIUM_EXECUTABLE || undefined,
+    timeout:12000,
+  });
+}
+export async function limitDestinations(context) {
+  await context.route('**/*', async route=>{
+    const url = new URL(route.request().url());
+    const allowed = ['humana.com','googleapis.com','gstatic.com','google.com','googleusercontent.com'];
+    const ok = url.protocol==='https:' && !url.port &&
+      allowed.some(domain=>url.hostname===domain || url.hostname.endsWith('.'+domain));
+    return ok ? route.continue() : route.abort();
+  });
+  await context.routeWebSocket('**/*', socket=>socket.close());
+}
+
+const button = (page,name)=>page.getByRole('button',{name,exact:true});
+const literal = (page,text)=>page.getByText(text,{exact:true});
+const resultText = async page=>clean(await page.getByRole('main').innerText());
+const cityPattern = zip=>new RegExp(',\\s*WA\\s+'+zip+'\\s*,\\s*USA','i');
+
+export async function walk(page, input, setStage=()=>{}) {
+  const {zip,family,given,network,npi} = input;
+  const label = networks[network];
+  page.setDefaultTimeout(12000);
+  setStage('guest');
+  await page.goto(source, {waitUntil:'domcontentloaded',timeout:20000});
+  const location = page.locator('#findcare-domain__google-autocomplete-input');
+  await location.waitFor();
+  // The guest field can appear before Google's public Places library initializes.
+  await page.waitForFunction(()=>typeof window.google?.maps?.places?.AutocompleteSessionToken === 'function',
+    undefined,{timeout:18000});
+  await location.click();
+  await location.fill(zip);
+  setStage('location');
+  const option=page.getByText(cityPattern(zip)).first();
+  await option.click();
+  await page.waitForFunction(z=>document.querySelector('#findcare-domain__google-autocomplete-input')
+    ?.value.includes('WA '+z), zip);
+  const go = button(page,'Continue');
+  await go.click();
+  const medical=page.getByTitle('Medical',{exact:true});
+  // Address validation can finish after the location has painted.
+  await medical.or(literal(page,'Your location is a required field.')).first().waitFor();
+  if (!await medical.isVisible() && await go.isVisible()) await go.click();
+  await medical.click();
+  setStage('network');
+  await literal(page.getByRole('main'),'2027').click();
+  const year=page.getByRole('radio',{name:'2027',exact:true});
+  requireMatch(await year.isChecked());
+  const selector=page.locator('#findcare-domain__network-select-input');
+  await selector.click();
+  await literal(page,label).click();
+  requireMatch(await selector.inputValue()===label && await year.isChecked());
+  await button(page,'Select').click();
+  setStage('name');
+  await button(page,'Name').click();
+  const query=[given,family].filter(Boolean).join(' ');
+  await page.getByRole('main').getByRole('textbox').fill(query);
+  await button(page,'Search').click();
+  setStage('results');
+  const main=page.getByRole('main');
+  const details=button(main,'View details');
+  await details.first().waitFor();
+  const body=await resultText(page);
+  requireMatch(cityPattern(zip).test(body) && body.includes(label) && body.includes('Plan Year 2027'));
+  const echo=body.match(/\b(\d+) in network results? for [“"]([^”"]+)[”"] for 2027/i);
+  requireMatch(echo && echo[1]==='1' && same(echo[2],query) && await details.count()===1);
+  const refresh=body.match(/Data refresh date:\s*(\d{2}\/\d{2}\/\d{4})/)?.[1];
+  requireMatch(refresh);
+  // Reject missing, stale, invalid or future-dated directory snapshots.
+  const [month,day,yyyy]=refresh.split('/').map(Number);
+  const updated=new Date(Date.UTC(yyyy,month-1,day));
+  const age=Date.now()-updated.getTime();
+  requireMatch(updated.getUTCMonth()===month-1 && updated.getUTCDate()===day &&
+    age>=-86400000 && age<31*86400000 && new Date().getUTCFullYear()<=2027);
+  await details.click();
+  setStage('office');
+  const title=main.getByRole('heading',{level:1});
+  await main.getByText(/NPI number/i).filter({visible:true}).first().waitFor();
+  const clinician=clean(await title.innerText());
+  const [last,...rest]=clinician.split(',');
+  const firstPart=clean(rest.join(' ')).toLowerCase();
+  requireMatch(rest.length && same(last,family) && (!given ||
+    firstPart===given.toLowerCase() || firstPart.startsWith(given.toLowerCase()+' ')));
+  const detail=await resultText(page);
+  requireMatch(cityPattern(zip).test(detail) && detail.includes(label) && detail.includes('Plan Year 2027'));
+  requireMatch(await literal(main,'In network').count()===1 && !/out of network/i.test(detail));
+  const providerId=detail.match(/NPI number\s*(\d{10})\b/i)?.[1];
+  requireMatch(providerId && validNpi(providerId) && (!npi || npi===providerId));
+  const lines=(await main.innerText()).split('\n').map(clean).filter(Boolean);
+  const addressLines=[...lines,...lines.slice(1).map((line,i)=>lines[i]+' '+line)];
+  const address=addressLines.find(x=>new RegExp('^\\d.{4,120}\\bWA\\s+'+zip+'(?:-\\d{4})?$').test(x));
+  requireMatch(address && body.toLowerCase().replace(/[, ]/g,'').includes(address.toLowerCase().replace(/[, ]/g,'')));
+  const restrictions=/Established patients only|Not accepting (?:new )?patients|Accepting new patients/i;
+  const restriction=body.match(restrictions)?.[0] || detail.match(restrictions)?.[0];
+  if (restriction) requireMatch(detail.toLowerCase().includes(restriction.toLowerCase()));
+  return {clinician,address,npi:providerId,availability:restriction||'Verify with office',refresh};
+}
+
+export async function lookup(input, signal, run=walk) {
+  const start=Date.now();
+  let browser, stage='startup';
+  const stop=()=>{ void browser?.close().catch(()=>{}); };
+  const timer=setTimeout(stop,75000);
+  signal?.addEventListener('abort',stop,{once:true});
+  let answer;
+  try {
+    browser=await openBrowser();
+    if (signal?.aborted) throw new Error('cancelled');
+    const context=await browser.newContext({locale:'en-US',serviceWorkers:'block',acceptDownloads:false});
+    await limitDestinations(context);
+    const page=await context.newPage();
+    const hit=await run(page,input,s=>{stage=s;});
+    answer={status:'directory-listing',...hit};
+  } catch {
+    // No raw errors, screenshots, cookies, member information or search text in logs.
+    answer={status:'needs-verification',stage};
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort',stop);
+    await browser?.close().catch(()=>{});
+  }
+  return {...answer,network:networks[input.network],year:2027,source,
+    checkedAt:new Date().toISOString(),elapsedMs:Date.now()-start};
+}

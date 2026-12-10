@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lookup,walk,source} from '../humana.mjs';
+import {kaiser} from '../kaiser.mjs';
+
+// A deliberately small local DOM fixture. Exercises the real selectors without
+// sending a search or claiming that a carrier has been reached.
+const input={family:'Galvon',given:'',zip:'98335',npi:'1295862159',network:'home'};
+function fixture(count=1,year=2027) {
+  const city='Gig Harbor, WA 98335, USA';
+  const label='Gold Plus HMO - Home27';
+  const office='4423 Point Fosdick Dr Ste 212, Gig Harbor, WA 98335';
+  const header='<div>'+city+'</div><div>'+label+'</div><div>Plan Year '+year+'</div>';
+  const pages=[
+    '<input id="findcare-domain__google-autocomplete-input"><button>'+city+'</button><button>Continue</button>',
+    '<div title="Medical">Medical</div>',
+    '<label><input type="radio" name="year">2027</label><input id="findcare-domain__network-select-input"><div>'+label+'</div><button>Select</button>',
+    '<button>Name</button><input><button>Search</button>',
+    header+'<p>'+count+' in network result for “Galvon” for 2027</p><p>'+office+'</p><p>Established patients only</p><button>View details</button><p>Data refresh date: '+new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"})+'</p>',
+    header+'<h1>Galvon, Dennis J MD</h1><div>In network</div><p>'+office+'</p><p>Established patients only</p><div>NPI number 1295862159</div>'
+  ];
+  return '<!doctype html><meta charset="utf-8"><main></main><script>window.google={maps:{places:{AutocompleteSessionToken:class {}}}};'+
+    'const pages='+JSON.stringify(pages)+';let n=0;const main=document.querySelector("main");main.innerHTML=pages[n];'+
+    'main.onclick=e=>{const s=e.target.textContent;if(s.startsWith("Gig Harbor")||s.startsWith("Gold Plus"))main.querySelector("input:not([type])").value=s;'+
+    'else if(["Continue","Medical","Select","Search","View details"].includes(s))main.innerHTML=pages[++n]}</script>';
+}
+async function replay(changes={},count=1,year=2027){
+  return lookup({...input,...changes},undefined,async(page,args,stage)=>{
+    await page.route(source,r=>r.fulfill({contentType:'text/html',body:fixture(count,year)}));
+    return walk(page,args,stage);
+  });
+}
+test('browser carries office, NPI and patient restriction through a single-match result',async()=>{
+  const result=await replay();
+  assert.equal(result.status,'directory-listing',result.stage);
+  assert.equal(result.availability,'Established patients only');
+  assert.equal(result.npi,input.npi);
+  assert.equal(result.year,2027);
+});
+test('reject wrong year, another NPI and multiple results',async()=>{
+  for (const args of [[{},1,2026],[{npi:'1861757346'}],[{},2]]) {
+    const result=await replay(...args);
+    assert.equal(result.status,'needs-verification');
+    assert.equal(result.clinician,undefined);
+  }
+});
+test('Kaiser requires an active individual role with the exact office and never promises a year',async()=>{
+  const zip='99204';
+  const person={resourceType:'Practitioner',active:true,id:'one',name:[{given:['Kevin T'],family:'Bauerle'}],
+    identifier:[{system:'http://hl7.org/fhir/sid/us-npi',value:'1861757346'}]};
+  const role={resourceType:'PractitionerRole',active:true,practitioner:{reference:'Practitioner/one'},
+    location:[{reference:'Location/office'}],extension:[{url:'schema/network-reference',valueReference:{
+      identifier:{value:'Medicare_Adv._HMO_Individual_WA'}}}]};
+  const office={resourceType:'Location',status:'active',id:'office',
+    address:{state:'WA',postalCode:zip,line:['105 W 8th Ave Ste 7010'],city:'Spokane'}};
+  const run=()=>kaiser({given:'Kevin',family:'Bauerle',zip},undefined,async url=>{
+    const entry=url.pathname.endsWith('/Practitioner')?person:role;
+    return Response.json(url.pathname.endsWith('/office')?office:{resourceType:'Bundle',entry:[{resource:entry}]});
+  });
+  const result=await run();
+  assert.equal(result.status,'current-directory');
+  assert.equal(result.year,undefined);
+  office.address.postalCode='99203';
+  assert.equal((await run()).status,'needs-verification');
+  office.address.postalCode=zip;
+  role.extension[0].valueReference.identifier.value='Medicare_Adv._HMO_Group_WA';
+  assert.equal((await run()).status,'needs-verification');
+});
