@@ -4,7 +4,7 @@ export const runtime = "nodejs";
 
 // The worker and the two websites are released separately. Only serve the reviewed,
 // self-contained page. Never run a carrier page or third-party script on this origin.
-const uiHash = "a4bc04f3aec9696d9c99b5d6ecc4c65abca8b3d504238da660e0be840f26a030";
+const uiHash = "0ca680d3244e13d918df60530cea96829728897d7c6b775cd3bc864ef4d71c5e";
 const headers = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow, noarchive",

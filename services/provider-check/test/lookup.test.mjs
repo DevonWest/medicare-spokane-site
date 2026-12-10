@@ -32,8 +32,10 @@ test('parallel work is bounded and errors cannot leak',async t=>{
 });
 test('mobile staff form can check all networks, clear results and avoid client storage',async t=>{
   const requests=[];
+  let offline=false;
   const url=await serve(t,async data=>{
     requests.push(data);
+    if(offline && data.network!=='kaiser') return {status:"needs-verification",stage:"guest-unavailable"};
     return data.network==='home'?{network:networks.home,status:'directory-listing',year:2027,
       clinician:'Galvon, Dennis J MD',address:'4423 Point Fosdick Dr Ste 212 Gig Harbor, WA 98335',
       npi:input.npi,availability:'Established patients only',refresh:'12/10/2026'}:{status:'needs-verification'};
@@ -57,6 +59,12 @@ test('mobile staff form can check all networks, clear results and avoid client s
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && !localStorage.length && !sessionStorage.length),true);
   await page.fill('#zip','99204');
   assert.equal(await page.locator('article').count(),0);
+  offline=true;
+  requests.length=0;
+  await page.click('#submit');
+  await page.getByText(/Humana is unavailable/).waitFor({timeout:5000});
+  assert.deepEqual(requests.map(d=>d.network),['kaiser','home']);
+  assert.equal(await page.getByText(/Humana could not open/).count(),2);
   await page.click('#reset');
   assert.equal(await page.inputValue('#code'),'');
 });

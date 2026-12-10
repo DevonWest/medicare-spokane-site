@@ -74,6 +74,9 @@ export async function walk(page, input, setStage=()=>{}) {
   await option.click();
   await page.waitForFunction(z=>document.querySelector('#findcare-domain__google-autocomplete-input')
     ?.value.includes('WA '+z), zip);
+  // Google returns the formatted text before Humana finishes resolving the place.
+  // Give the page a chance to finish those requests before it creates the guest session.
+  await page.waitForLoadState('networkidle',{timeout:4500}).catch(()=>{});
   const go = button(page,'Continue');
   await go.click();
   const medical=page.getByTitle('Medical',{exact:true});
@@ -82,13 +85,21 @@ export async function walk(page, input, setStage=()=>{}) {
   if (!await medical.isVisible() && await go.isVisible()) await go.click();
   await medical.click();
   setStage('network');
-  await literal(page.getByRole('main'),'2027').click();
+  const targetYear=literal(page.getByRole('main'),'2027');
+  const failed=page.getByText(/unable to load the member.s data/i);
+  await targetYear.or(failed).first().waitFor({timeout:25000});
+  if(await failed.count()) {setStage('guest-unavailable');throw new Error('unavailable');}
+  setStage('year');
+  await targetYear.click();
   const year=page.getByRole('radio',{name:'2027',exact:true});
   requireMatch(await year.isChecked());
+  setStage('selector');
   const selector=page.locator('#findcare-domain__network-select-input');
   await selector.click();
+  setStage('network-option');
   await literal(page,label).click();
   requireMatch(await selector.inputValue()===label && await year.isChecked());
+  setStage('confirm-network');
   await button(page,'Select').click();
   setStage('name');
   await button(page,'Name').click();

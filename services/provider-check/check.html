@@ -91,7 +91,9 @@ function show(label,result){
     if(!current) add(card,'p','Directory refreshed '+result.refresh,'muted');
   }else{
     add(card,'p','Needs verification','note');
-    if(result.reason==='multiple-offices') {
+    if(result.stage==='guest-unavailable') {
+      add(card,'p','Humana could not open a guest session. No doctor search was completed for this network. Try Find Care directly or check again later.');
+    } else if(result.reason==='multiple-offices') {
       add(card,'p','Kaiser returned more than one office. Confirm the suite and exact plan directly.');
       for(const office of result.offices) add(card,'p',office,'muted');
     } else if(result.reason==='multiple-people') {
@@ -113,7 +115,12 @@ form.addEventListener('submit',async event=>{
   const list=Array.from(el('network').options).slice(1).filter(o=>selection==='both'||o.value===selection);
   const state=el('state');
   state.focus();
+  let guestUnavailable=false;
   for(const [i,option] of list.entries()){
+    if(guestUnavailable && option.value!=='kaiser'){
+      show(option.textContent,{stage:'guest-unavailable'});
+      continue;
+    }
     state.textContent='Checking network '+(i+1)+' of '+list.length+'… This can take up to 90 seconds per network.';
     let result={};
     try{
@@ -128,8 +135,9 @@ form.addEventListener('submit',async event=>{
       if(response.ok) result=await response.json();
     }catch{if(active!==controller)return;}
     if(active!==controller)return;
-    show(option.textContent,result);
-    state.textContent='Directory check complete';
+    if(result?.stage==='guest-unavailable')guestUnavailable=true;
+    show(option.textContent,result || {});
+    state.textContent=guestUnavailable?'Humana is unavailable. Review the results below.':'Directory check complete';
   }
   if(active===controller){active=null;el('submit').disabled=false;el('reset').textContent='Clear';}
 });

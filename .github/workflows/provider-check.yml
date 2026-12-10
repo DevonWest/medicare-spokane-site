@@ -17,7 +17,7 @@ jobs:
       run:
         working-directory: services/provider-check
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Build the isolated worker
@@ -27,6 +27,6 @@ jobs:
           grep -F "$(sha256sum check.html | cut -d' ' -f1)" ../../app/provider-check/route.ts
           docker run --rm --network none -v "$PWD/test:/app/test:ro" directory-pilot npm test
       - name: Public Humana guest smoke test
-        if: github.event_name == 'workflow_dispatch' || (github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
         timeout-minutes: 4
         run: docker run --rm -v "$PWD/live-check.mjs:/app/live-check.mjs:ro" directory-pilot node live-check.mjs
