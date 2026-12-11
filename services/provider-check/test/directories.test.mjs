@@ -6,7 +6,7 @@ import {kaiser} from '../kaiser.mjs';
 // A deliberately small local DOM fixture. Exercises the real selectors without
 // sending a search or claiming that a carrier has been reached.
 const input={family:'Galvon',given:'',zip:'98335',npi:'1295862159',network:'home'};
-function fixture(count=1,year=2027) {
+function fixture(count=1,year=2027,suite='Ste 212') {
   const city='Gig Harbor, WA 98335, USA';
   const label='Gold Plus HMO - Home27';
   const office='4423 Point Fosdick Dr Ste 212, Gig Harbor, WA 98335';
@@ -14,19 +14,21 @@ function fixture(count=1,year=2027) {
   const pages=[
     '<input id="findcare-domain__google-autocomplete-input"><button>'+city+'</button><button>Continue</button>',
     '<div title="Medical">Medical</div>',
-    '<label><input type="radio" name="year">2027</label><input id="findcare-domain__network-select-input"><div>'+label+'</div><button>Select</button>',
+    '<label><input type="radio" name="year">2027</label><div role="combobox"><input id="findcare-domain__network-select-input" style="pointer-events:none"><span></span></div><div hidden id="network-option">'+label+'</div><button>Select</button>',
     '<button>Name</button><input><button>Search</button>',
     header+'<p>'+count+' in network result for “Galvon” for 2027</p><p>'+office+'</p><p>Established patients only</p><button>View details</button><p>Data refresh date: '+new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"})+'</p>',
-    header+'<h1>Galvon, Dennis J MD</h1><div>In network</div><p>'+office+'</p><p>Established patients only</p><div>NPI number 1295862159</div>'
+    header+'<h1>Galvon, Dennis J MD</h1><div>In network</div><p>4423 Point Fosdick Dr<br>'+suite+'<br>Gig Harbor, WA 98335</p><p>Established patients only</p><div>NPI number 1295862159</div>'
   ];
   return '<!doctype html><meta charset="utf-8"><main></main><script>window.google={maps:{places:{AutocompleteSessionToken:class {}}}};'+
     'const pages='+JSON.stringify(pages)+';let n=0;const main=document.querySelector("main");main.innerHTML=pages[n];'+
-    'main.onclick=e=>{const s=e.target.textContent;if(s.startsWith("Gig Harbor")||s.startsWith("Gold Plus"))main.querySelector("input:not([type])").value=s;'+
+    'main.onclick=e=>{const s=e.target.textContent;if(e.target.closest("[role=combobox]"))document.getElementById("network-option").hidden=false;'+
+    'else if(e.target.id==="network-option"){main.querySelector("[role=combobox] span").textContent=s;e.target.hidden=true;}'+
+    'else if(s.startsWith("Gig Harbor"))main.querySelector("input:not([type])").value=s;'+
     'else if(["Continue","Medical","Select","Search","View details"].includes(s))main.innerHTML=pages[++n]}</script>';
 }
-async function replay(changes={},count=1,year=2027){
+async function replay(changes={},count=1,year=2027,suite){
   return lookup({...input,...changes},undefined,async(page,args,stage)=>{
-    await page.route(source,r=>r.fulfill({contentType:'text/html',body:fixture(count,year)}));
+    await page.route(source,r=>r.fulfill({contentType:'text/html',body:fixture(count,year,suite)}));
     return walk(page,args,stage);
   });
 }
@@ -36,9 +38,10 @@ test('browser carries office, NPI and patient restriction through a single-match
   assert.equal(result.availability,'Established patients only');
   assert.equal(result.npi,input.npi);
   assert.equal(result.year,2027);
+  assert.match(result.address,/4423 Point Fosdick Dr Ste 212/);
 });
 test('reject wrong year, another NPI and multiple results',async()=>{
-  for (const args of [[{},1,2026],[{npi:'1861757346'}],[{},2]]) {
+  for (const args of [[{},1,2026],[{npi:'1861757346'}],[{},2],[{},1,2027,'Ste 200']]) {
     const result=await replay(...args);
     assert.equal(result.status,'needs-verification');
     assert.equal(result.clinician,undefined);

@@ -95,10 +95,12 @@ export async function walk(page, input, setStage=()=>{}) {
   requireMatch(await year.isChecked());
   setStage('selector');
   const selector=page.locator('#findcare-domain__network-select-input');
-  await selector.click();
+  const networkControl=page.getByRole('combobox').filter({has:selector});
+  await networkControl.click();
   setStage('network-option');
   await literal(page,label).click();
-  requireMatch(await selector.inputValue()===label && await year.isChecked());
+  await literal(networkControl,label).waitFor();
+  requireMatch(await year.isChecked());
   setStage('confirm-network');
   await button(page,'Select').click();
   setStage('name');
@@ -137,9 +139,24 @@ export async function walk(page, input, setStage=()=>{}) {
   const providerId=detail.match(/NPI number\s*(\d{10})\b/i)?.[1];
   requireMatch(providerId && validNpi(providerId) && (!npi || npi===providerId));
   const lines=(await main.innerText()).split('\n').map(clean).filter(Boolean);
-  const addressLines=[...lines,...lines.slice(1).map((line,i)=>lines[i]+' '+line)];
-  const address=addressLines.find(x=>new RegExp('^\\d.{4,120}\\bWA\\s+'+zip+'(?:-\\d{4})?$').test(x));
-  requireMatch(address && body.toLowerCase().replace(/[, ]/g,'').includes(address.toLowerCase().replace(/[, ]/g,'')));
+  const officeEnd=new RegExp('\\bWA\\s+'+zip+'(?:-\\d{4})?$','i');
+  const normalizeAddress=value=>value.toLowerCase().replace(/[,\s]+/g,' ');
+  const resultAddressText=normalizeAddress(body);
+  const offices=new Map();
+  for (const [index,line] of lines.entries()) {
+    if (!/^\d+[A-Z]?(?:-\d+)?\s+\S/i.test(line)) continue;
+    let address=line;
+    if (!officeEnd.test(address)) {
+      let cityIndex=index+1;
+      if (/^(?:ste\.?|suite|unit|floor|fl\.?|bldg\.?|building|#)\s*[-\w]+$/i.test(lines[cityIndex]||'')) cityIndex++;
+      if (!officeEnd.test(lines[cityIndex]||'')) continue;
+      address=lines.slice(index,cityIndex+1).join(' ');
+    }
+    const normalized=normalizeAddress(address);
+    if (resultAddressText.includes(normalized)) offices.set(normalized,address);
+  }
+  requireMatch(offices.size===1);
+  const [address]=offices.values();
   const restrictions=/Established patients only|Not accepting (?:new )?patients|Accepting new patients/i;
   const restriction=body.match(restrictions)?.[0] || detail.match(restrictions)?.[0];
   if (restriction) requireMatch(detail.toLowerCase().includes(restriction.toLowerCase()));
