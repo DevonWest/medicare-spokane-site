@@ -1,0 +1,8 @@
+*
+!package.json
+!package-lock.json
+!server.mjs
+!humana.mjs
+!check.html
+!kaiser.mjs
+!humana-api-check.mjs

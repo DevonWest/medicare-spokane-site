@@ -89,6 +89,16 @@ export default function ProviderNetworkDirectory({
         </p>
       </div>
 
+      {showFilters && !fixedSystemId && process.env.NEXT_PUBLIC_PROVIDER_PILOT === "true" && (
+        <p className="my-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-slate-900 print:hidden">
+          <a href="/provider-check" target="_blank" rel="noopener noreferrer"
+            className="font-semibold text-blue-900 underline underline-offset-4">
+            Check a doctor with Humana or Kaiser
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <span className="mt-1 block text-sm">Staff pilot · Opens in a separate tab on this site. Confirm the exact plan before enrollment.</span>
+        </p>
+      )}
       {showFilters ? (
         <div className="mt-7 grid grid-cols-1 gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-5 md:grid-cols-3">
           <label className="block text-sm font-semibold text-gray-800">
