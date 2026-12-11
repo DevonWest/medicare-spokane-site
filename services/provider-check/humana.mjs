@@ -105,7 +105,7 @@ export async function walk(page, input, setStage=()=>{}) {
   await button(page,'Select').click();
   setStage('name');
   await button(page,'Name').click();
-  const query=[given,family].filter(Boolean).join(' ');
+  let query=[given,family].filter(Boolean).join(' ');
   await page.getByRole('main').getByRole('textbox').fill(query);
   await button(page,'Search').click();
   setStage('results');
@@ -123,6 +123,17 @@ export async function walk(page, input, setStage=()=>{}) {
     await expand.click();
     const emptyAtFifty=main.getByText(/No results in network for .+ within 50 miles/i);
     await details.first().or(emptyAtFifty).first().waitFor();
+    if (!await details.first().isVisible() && npi) {
+      setStage('npi-search');
+      await button(main,'More').click();
+      await literal(page,'NPI').filter({visible:true}).click();
+      const identifierInput=main.getByRole('textbox');
+      await identifierInput.fill(npi);
+      await button(main,'Update').click();
+      query=npi;
+      const noIdentifierMatch=main.getByText(new RegExp('No results in network for [“"]'+npi+'[”"] within','i'));
+      await details.first().or(noIdentifierMatch).first().waitFor();
+    }
     if (!await details.first().isVisible()) {
       setStage('no-directory-results');
       throw new Error('No listing returned');
