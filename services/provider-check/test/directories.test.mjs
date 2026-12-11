@@ -17,6 +17,7 @@ function fixture(count=1,year=2027,suite='Ste 212',expandFirst=false) {
     '<label><input type="radio" name="year">2027</label><div role="combobox"><input id="findcare-domain__network-select-input" style="pointer-events:none"><span></span></div><div hidden id="network-option">'+label+'</div><button>Select</button>',
     '<button>Name</button><input><button>Search</button>',
     ...(expandFirst?[header+'<p>No results in network for “Galvon” within 15 miles</p><button>Expand distance to 50 miles</button>']:[]),
+    count===0 ? header+'<p>No results in network for “Galvon” within 50 miles</p>' :
     header+'<p>'+count+' in network result for “Galvon” for 2027</p><p>'+office+'</p><p>Established patients only</p><button>View details</button><p>Data refresh date: '+new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"})+'</p>',
     header+'<h1>Galvon, Dennis J MD</h1><div>In network</div><p>4423 Point Fosdick Dr<br>'+suite+'<br>Gig Harbor, WA 98335</p><p>Established patients only</p><div>NPI number 1295862159</div>'
   ];
@@ -46,6 +47,10 @@ test('uses the offered wider search only with matching local office evidence',as
   assert.equal(result.status,'directory-listing',result.stage);
   const differentOffice=await replay({},1,2027,'Ste 300',true);
   assert.equal(differentOffice.status,'needs-verification');
+  const empty=await replay({},0,2027,'Ste 212',true);
+  assert.equal(empty.status,'needs-verification');
+  assert.equal(empty.stage,'no-directory-results');
+  assert.equal(empty.clinician,undefined);
 });
 test('reject wrong year, another NPI and multiple results',async()=>{
   for (const args of [[{},1,2026],[{npi:'1861757346'}],[{},2],[{},1,2027,'Ste 200']]) {

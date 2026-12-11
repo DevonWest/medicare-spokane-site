@@ -7,8 +7,5 @@ for (const network of ['home','washington']) {
     /established patients only/i.test(result.availability);
   console.log(JSON.stringify({network,status:result.status,stage:result.stage,
     officeAndRestrictionVerified:verified,elapsedMs:result.elapsedMs}));
-  if (!verified) {
-    process.exitCode=1;
-    break;
-  }
+  if (!verified) process.exitCode=1;
 }

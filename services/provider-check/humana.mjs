@@ -121,7 +121,12 @@ export async function walk(page, input, setStage=()=>{}) {
     // Humana offers this once. The office still has to match the requested ZIP.
     setStage('expanded-results');
     await expand.click();
-    await details.first().waitFor();
+    const emptyAtFifty=main.getByText(/No results in network for .+ within 50 miles/i);
+    await details.first().or(emptyAtFifty).first().waitFor();
+    if (!await details.first().isVisible()) {
+      setStage('no-directory-results');
+      throw new Error('No listing returned');
+    }
   }
   const body=await resultText(page);
   requireMatch(cityPattern(zip).test(body) && body.includes(label) && body.includes('Plan Year 2027'));
