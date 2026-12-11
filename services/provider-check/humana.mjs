@@ -56,6 +56,18 @@ const literal = (page,text)=>page.getByText(text,{exact:true});
 const resultText = async page=>clean(await page.getByRole('main').innerText());
 const cityPattern = zip=>new RegExp(',\\s*WA\\s+'+zip+'\\s*,\\s*USA','i');
 
+function checkedRefreshDate(body) {
+  const refresh=body.match(/Data refresh date:\s*(\d{2}\/\d{2}\/\d{4})/)?.[1];
+  requireMatch(refresh);
+  // Reject missing, stale, invalid or future-dated directory snapshots.
+  const [month,day,yyyy]=refresh.split('/').map(Number);
+  const updated=new Date(Date.UTC(yyyy,month-1,day));
+  const age=Date.now()-updated.getTime();
+  requireMatch(updated.getUTCMonth()===month-1 && updated.getUTCDate()===day &&
+    age>=-86400000 && age<31*86400000 && new Date().getUTCFullYear()<=2027);
+  return refresh;
+}
+
 export async function walk(page, input, setStage=()=>{}) {
   const {zip,family,given,network,npi} = input;
   const label = networks[network];
@@ -135,22 +147,24 @@ export async function walk(page, input, setStage=()=>{}) {
       await details.first().or(noIdentifierMatch).first().waitFor();
     }
     if (!await details.first().isVisible()) {
-      setStage('no-directory-results');
-      throw new Error('No listing returned');
+      // Only a completed, current search in the selected directory can return an empty result.
+      const lines=(await main.innerText()).split('\n').map(clean);
+      const emptyMessage=lines.find(line=>/^No results in network for /i.test(line));
+      const echoed=emptyMessage?.match(/^No results in network for [“"]([^”"]+)[”"] within (15|50) miles[.]?$/i);
+      requireMatch(echoed && same(echoed[1],query) && (npi || echoed[2]==='50'));
+      requireMatch(lines.includes(label) && lines.includes('Plan Year 2027') &&
+        lines.some(line=>cityPattern(zip).test(line)));
+      const finalPage=lines.join(' ');
+      requireMatch(!/\b[1-9]\d* in network results? for/i.test(finalPage));
+      checkedRefreshDate(finalPage);
+      return null;
     }
   }
   const body=await resultText(page);
   requireMatch(cityPattern(zip).test(body) && body.includes(label) && body.includes('Plan Year 2027'));
   const echo=body.match(/\b(\d+) in network results? for [“"]([^”"]+)[”"] for 2027/i);
   requireMatch(echo && echo[1]==='1' && same(echo[2],query) && await details.count()===1);
-  const refresh=body.match(/Data refresh date:\s*(\d{2}\/\d{2}\/\d{4})/)?.[1];
-  requireMatch(refresh);
-  // Reject missing, stale, invalid or future-dated directory snapshots.
-  const [month,day,yyyy]=refresh.split('/').map(Number);
-  const updated=new Date(Date.UTC(yyyy,month-1,day));
-  const age=Date.now()-updated.getTime();
-  requireMatch(updated.getUTCMonth()===month-1 && updated.getUTCDate()===day &&
-    age>=-86400000 && age<31*86400000 && new Date().getUTCFullYear()<=2027);
+  const refresh=checkedRefreshDate(body);
   await details.click();
   setStage('office');
   const title=main.getByRole('heading',{level:1});
@@ -204,7 +218,9 @@ export async function lookup(input, signal, run=walk) {
     await limitDestinations(context);
     const page=await context.newPage();
     const hit=await run(page,input,s=>{stage=s;});
-    answer={status:'directory-listing',...hit};
+    answer=hit===null
+      ? {status:'needs-verification',stage:'no-directory-results'}
+      : {status:'directory-listing',...hit};
   } catch {
     // No raw errors, screenshots, cookies, member information or search text in logs.
     answer={status:'needs-verification',stage};

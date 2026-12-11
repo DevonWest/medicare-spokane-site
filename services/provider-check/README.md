@@ -31,7 +31,9 @@ The relay requests a Google identity token for the fixed worker origin, never fo
 
 ## Verification
 
-Offline tests use synthetic pages and do not reach carriers. Run node live-check.mjs for a bounded 2027 Humana guest check with the public Gig Harbor example. A failure is a reason to investigate, never to expand network scope or bypass access controls. No credentials or personal information are needed. The pilot workflow also runs this check on same-repository pull requests for pilot changes or on manual dispatch.
+Offline tests exercise synthetic pages. On same-repository pull requests, `node live-check.mjs --check-search` runs both 2027 Humana searches for the public Gig Harbor example. Each must return the expected office and patient restriction or a current, explicitly empty response for the requested query, ZIP, year and network. The log identifies which outcome the carrier returned. Browser failures and mismatched results fail the check.
+
+Before enabling the pilot, run the Provider directory pilot workflow manually on the intended revision. Manual runs use `node live-check.mjs`, which requires both networks to return the expected office and patient restriction. A completed empty search still leaves provider participation unresolved.
 
 On December 10, 2026, the live Kaiser test panel used 20 physicians from the Spokane section of the Washington individual 2027 directory (PDF page 44). Eighteen current office addresses agreed with the printed locations. Two cases required verification due to a name collision and different suites. This deliberately selected positive sample cannot establish accuracy or full coverage. Humana guest initialization returned HTTP 502 in the development runtime after address selection. Require a live staging pass before depending on it.
 

@@ -2,15 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {lookup,walk,source} from '../humana.mjs';
 import {kaiser} from '../kaiser.mjs';
+import {assessResult} from '../live-check.mjs';
 
 // A deliberately small local DOM fixture. Exercises the real selectors without
 // sending a search or claiming that a carrier has been reached.
 const input={family:'Galvon',given:'',zip:'98335',npi:'1295862159',network:'home'};
-function fixture(count=1,year=2027,suite='Ste 212',expandFirst=false,npiHit=false) {
+function fixture(count=1,year=2027,suite='Ste 212',expandFirst=false,npiHit=false,editEmpty=page=>page) {
   const city='Gig Harbor, WA 98335, USA';
   const label='Gold Plus HMO - Home27';
   const office='4423 Point Fosdick Dr Ste 212, Gig Harbor, WA 98335';
   const header='<div>'+city+'</div><div>'+label+'</div><div>Plan Year '+year+'</div>';
+  const date=new Date().toLocaleDateString('en-US',{month:'2-digit',day:'2-digit',year:'numeric'});
+  const refresh='<p>Data refresh date: '+date+'</p>';
   const listing=(term,matches)=>header+'<p>'+matches+' in network result for “'+term+'” for 2027</p><p>'+office+'</p><p>Established patients only</p><button>View details</button><p>Data refresh date: '+new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"})+'</p>';
   const pages=[
     '<input id="findcare-domain__google-autocomplete-input"><button>'+city+'</button><button>Continue</button>',
@@ -19,10 +22,10 @@ function fixture(count=1,year=2027,suite='Ste 212',expandFirst=false,npiHit=fals
     '<button>Name</button><input><button>Search</button>',
     ...(expandFirst?[header+'<p>No results in network for “Galvon” within 15 miles</p><button>Expand distance to 50 miles</button>']:[]),
     ...(count===0 ? [
-      header+'<p>No results in network for “Galvon” within 50 miles</p><button>More</button>',
+      header+'<p>No results in network for “Galvon” within 50 miles</p><button>More</button>'+refresh,
       '<button>NPI</button>',
       '<input><button>Update</button>',
-      npiHit ? listing('1295862159',1) : header+'<p>No results in network for “1295862159” within 50 miles</p>',
+      npiHit ? listing('1295862159',1) : editEmpty(header+'<p>No results in network for “1295862159” within 50 miles</p>'+refresh),
     ] : [listing('Galvon',count)]),
     header+'<h1>'+(npiHit==='different clinician'?'Peterson, Dennis MD':'Galvon, Dennis J MD')+'</h1><div>In network</div><p>4423 Point Fosdick Dr<br>'+suite+'<br>Gig Harbor, WA 98335</p><p>Established patients only</p><div>NPI number 1295862159</div>'
   ];
@@ -33,9 +36,9 @@ function fixture(count=1,year=2027,suite='Ste 212',expandFirst=false,npiHit=fals
     'else if(s.startsWith("Gig Harbor"))main.querySelector("input:not([type])").value=s;'+
     'else if(["Continue","Medical","Select","Search","Expand distance to 50 miles","More","NPI","Update","View details"].includes(s))main.innerHTML=pages[++n]}</script>';
 }
-async function replay(changes={},count=1,year=2027,suite,expandFirst,npiHit){
+async function replay(changes={},count=1,year=2027,suite,expandFirst,npiHit,editEmpty){
   return lookup({...input,...changes},undefined,async(page,args,stage)=>{
-    await page.route(source,r=>r.fulfill({contentType:'text/html',body:fixture(count,year,suite,expandFirst,npiHit)}));
+    await page.route(source,r=>r.fulfill({contentType:'text/html',body:fixture(count,year,suite,expandFirst,npiHit,editEmpty)}));
     return walk(page,args,stage);
   });
 }
@@ -46,6 +49,8 @@ test('browser carries office, NPI and patient restriction through a single-match
   assert.equal(result.npi,input.npi);
   assert.equal(result.year,2027);
   assert.match(result.address,/4423 Point Fosdick Dr Ste 212/);
+  assert.equal(assessResult('home',result),'office-verified');
+  assert.equal(assessResult('home',{...result,availability:'Accepting new patients'},true),'failed');
 });
 test('uses the offered wider search only with matching local office evidence',async()=>{
   const result=await replay({},1,2027,'Ste 212',true);
@@ -56,6 +61,26 @@ test('uses the offered wider search only with matching local office evidence',as
   assert.equal(empty.status,'needs-verification');
   assert.equal(empty.stage,'no-directory-results');
   assert.equal(empty.clinician,undefined);
+  assert.equal(assessResult('home',empty,true),'carrier-returned-no-listing');
+  assert.equal(assessResult('home',empty),'failed');
+  assert.equal(assessResult('washington',empty,true),'failed');
+  assert.equal(assessResult('home',{...empty,stage:'guest-unavailable'},true),'failed');
+  assert.equal(assessResult('home',{...empty,address:'unverified address'},true),'failed');
+});
+test('rejects an empty NPI result from a different directory or a stale snapshot',async()=>{
+  const edits=[
+    page=>page.replace('Home27','Home26'),
+    page=>page.replace('Year 2027','Year 2026'),
+    page=>page.replace('WA 98335','WA 99201'),
+    page=>page.replace(/Data refresh date: [^<]+/,'Data refresh date: 01/01/2000'),
+    page=>page.replace('within 50 miles','within 100 miles'),
+    page=>page+'<p>1 in network result for “1295862159” for 2027</p>',
+  ];
+  for(const edit of edits){
+    const result=await replay({},0,2027,'Ste 212',true,false,edit);
+    assert.equal(result.status,'needs-verification');
+    assert.equal(assessResult('home',result,true),'failed');
+  }
 });
 test('uses an available NPI to recover an empty name search and verifies the clinician',async()=>{
   const result=await replay({},0,2027,'Ste 212',true,true);
