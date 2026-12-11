@@ -111,7 +111,18 @@ export async function walk(page, input, setStage=()=>{}) {
   setStage('results');
   const main=page.getByRole('main');
   const details=button(main,'View details');
-  await details.first().waitFor();
+  const expand=button(main,'Expand distance to 50 miles');
+  await details.first().or(expand).first().waitFor();
+  if (!await details.first().isVisible()) {
+    const empty=await resultText(page);
+    const search=empty.match(/No results in network for [“"]([^”"]+)[”"] within 15 miles/i);
+    requireMatch(search && same(search[1],query) && cityPattern(zip).test(empty) &&
+      empty.includes(label) && empty.includes('Plan Year 2027'));
+    // Humana offers this once. The office still has to match the requested ZIP.
+    setStage('expanded-results');
+    await expand.click();
+    await details.first().waitFor();
+  }
   const body=await resultText(page);
   requireMatch(cityPattern(zip).test(body) && body.includes(label) && body.includes('Plan Year 2027'));
   const echo=body.match(/\b(\d+) in network results? for [“"]([^”"]+)[”"] for 2027/i);

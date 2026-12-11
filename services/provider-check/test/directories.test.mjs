@@ -6,7 +6,7 @@ import {kaiser} from '../kaiser.mjs';
 // A deliberately small local DOM fixture. Exercises the real selectors without
 // sending a search or claiming that a carrier has been reached.
 const input={family:'Galvon',given:'',zip:'98335',npi:'1295862159',network:'home'};
-function fixture(count=1,year=2027,suite='Ste 212') {
+function fixture(count=1,year=2027,suite='Ste 212',expandFirst=false) {
   const city='Gig Harbor, WA 98335, USA';
   const label='Gold Plus HMO - Home27';
   const office='4423 Point Fosdick Dr Ste 212, Gig Harbor, WA 98335';
@@ -16,6 +16,7 @@ function fixture(count=1,year=2027,suite='Ste 212') {
     '<div title="Medical">Medical</div>',
     '<label><input type="radio" name="year">2027</label><div role="combobox"><input id="findcare-domain__network-select-input" style="pointer-events:none"><span></span></div><div hidden id="network-option">'+label+'</div><button>Select</button>',
     '<button>Name</button><input><button>Search</button>',
+    ...(expandFirst?[header+'<p>No results in network for “Galvon” within 15 miles</p><button>Expand distance to 50 miles</button>']:[]),
     header+'<p>'+count+' in network result for “Galvon” for 2027</p><p>'+office+'</p><p>Established patients only</p><button>View details</button><p>Data refresh date: '+new Date().toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"})+'</p>',
     header+'<h1>Galvon, Dennis J MD</h1><div>In network</div><p>4423 Point Fosdick Dr<br>'+suite+'<br>Gig Harbor, WA 98335</p><p>Established patients only</p><div>NPI number 1295862159</div>'
   ];
@@ -24,11 +25,11 @@ function fixture(count=1,year=2027,suite='Ste 212') {
     'main.onclick=e=>{const s=e.target.textContent;if(e.target.closest("[role=combobox]"))document.getElementById("network-option").hidden=false;'+
     'else if(e.target.id==="network-option"){main.querySelector("[role=combobox] span").textContent=s;e.target.hidden=true;}'+
     'else if(s.startsWith("Gig Harbor"))main.querySelector("input:not([type])").value=s;'+
-    'else if(["Continue","Medical","Select","Search","View details"].includes(s))main.innerHTML=pages[++n]}</script>';
+    'else if(["Continue","Medical","Select","Search","Expand distance to 50 miles","View details"].includes(s))main.innerHTML=pages[++n]}</script>';
 }
-async function replay(changes={},count=1,year=2027,suite){
+async function replay(changes={},count=1,year=2027,suite,expandFirst){
   return lookup({...input,...changes},undefined,async(page,args,stage)=>{
-    await page.route(source,r=>r.fulfill({contentType:'text/html',body:fixture(count,year,suite)}));
+    await page.route(source,r=>r.fulfill({contentType:'text/html',body:fixture(count,year,suite,expandFirst)}));
     return walk(page,args,stage);
   });
 }
@@ -39,6 +40,12 @@ test('browser carries office, NPI and patient restriction through a single-match
   assert.equal(result.npi,input.npi);
   assert.equal(result.year,2027);
   assert.match(result.address,/4423 Point Fosdick Dr Ste 212/);
+});
+test('uses the offered wider search only with matching local office evidence',async()=>{
+  const result=await replay({},1,2027,'Ste 212',true);
+  assert.equal(result.status,'directory-listing',result.stage);
+  const differentOffice=await replay({},1,2027,'Ste 300',true);
+  assert.equal(differentOffice.status,'needs-verification');
 });
 test('reject wrong year, another NPI and multiple results',async()=>{
   for (const args of [[{},1,2026],[{npi:'1861757346'}],[{},2],[{},1,2027,'Ste 200']]) {
