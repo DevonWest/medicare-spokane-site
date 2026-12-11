@@ -5,6 +5,6 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && \
     node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium && \
     rm -rf /var/lib/apt/lists/* /root/.npm
-COPY server.mjs humana.mjs kaiser.mjs check.html ./
+COPY server.mjs humana.mjs humana-api-check.mjs kaiser.mjs check.html ./
 USER node
 CMD ["node","server.mjs"]
