@@ -1,0 +1,29 @@
+// Address-based questions, not claims that any provider participates in a plan.
+const imaging = ["/inland-imaging-medicare-plans-spokane", "Check imaging coverage"] as const;
+const providence = ["/providence-medicare-advantage-plans-spokane", "Review Providence networks"] as const;
+const multiCare = ["/multicare-medicare-advantage-plans-spokane", "Check MultiCare and Rockwood"] as const;
+const doctors = ["/spokane-medicare-provider-networks", "Compare local provider networks"] as const;
+const pharmacy = ["/medicare-part-d", "Compare Part D and pharmacies"] as const;
+const moving = ["/moving-to-spokane-medicare", "What to check when moving"] as const;
+type Example = [question: string, guidance: string, resource: readonly [string, string]];
+
+export const zipGuidance: Readonly<Record<string, Example>> = {
+  "99201": ["Can I keep using a downtown pharmacy?", "If you pick up prescriptions downtown on foot or by bus, compare your usual counter with one you can reach on the same route. Check preferred status for the exact street address and compare annual costs before changing pharmacies.", pharmacy],
+  "99202": ["Which clinic address should I check?", "If you see a Rockwood clinician in East Central and are referred to a second office across town, check both locations. Ask which location is accepting patients with your exact plan and whether you need a referral.", multiCare],
+  "99203": ["What if my South Hill doctor orders imaging elsewhere?", "Before scheduling, ask which facility will perform the scan and who will read it. Give both names to your insurer. Check whether the plan requires approval and whether the cost differs at a hospital and an outpatient center.", imaging],
+  "99204": ["Does my plan cover the hospital and the physician?", "If your appointment is near Sacred Heart, write down the practice name and suite number. A physician with an office in a hospital building can bill separately. Check the professional and facility charges with the plan.", providence],
+  "99205": ["Can I change pharmacies without changing plans?", "If a northwest Spokane pharmacy changes hours, compare a second location for your exact refill quantities. Ask your plan which stores are preferred and whether a 90-day supply would cost less.", pharmacy],
+  "99206": ["Can I see a Valley primary care doctor and a Spokane specialist?", "Make a two-column list with each office address and the name of the doctor you see there. Check each entry separately and find out if the specialist requires a referral from your primary doctor.", doctors],
+  "99207": ["Is my regular clinic still an option for new patients?", "If you need a new primary care clinician in northeast Spokane, call the location listed by the plan. Ask whether it accepts new patients with that exact plan and when the next visit is available.", doctors],
+  "99208": ["Which north Spokane hospital would my doctor use?", "If Holy Family is convenient for you, ask where your doctor performs planned procedures. Confirm both the doctor and that facility with the plan, then ask about the cost for that setting.", providence],
+  "99212": ["Do I need to travel across town for follow-up tests?", "For a referral from the west end of Spokane Valley, ask if the order can go to a closer imaging location. Confirm the exact testing site with your plan before arranging a ride.", imaging],
+  "99216": ["Is my Valley location included in the plan?", "If you use MultiCare Valley Hospital and a separate outpatient clinic, ask the insurer to check each billing location. Compare the plan’s outpatient hospital and office visit costs for your scheduled care.", multiCare],
+  "99037": ["What if I changed addresses within Spokane Valley?", "Give the plan your new permanent address and check that the plan still serves it. Even a short move can change which pharmacy is convenient. Ask about delivery or preferred nearby locations.", moving],
+  "99016": ["Can I fill prescriptions near work and home?", "If you travel between Greenacres and central Spokane, check the specific pharmacy near each stop. Compare what the plan charges at both counters for the same days’ supply.", pharmacy],
+  "99001": ["Where would I go for a specialist visit?", "If you travel from Airway Heights to Spokane for care, confirm the specialist and clinic location before making the trip. Ask your insurer about referrals and options closer to home.", doctors],
+  "99004": ["Can I keep my Cheney clinic when I retire?", "Before employer coverage ends, ask the clinic for your usual provider’s exact practice name. Compare that provider and the Spokane specialists you see, then confirm the start date of any replacement coverage.", ["/working-past-65-medicare", "Check retirement and Medicare timing"]],
+  "99006": ["Does my Deer Park address fall in the plan’s service area?", "Use the county for your permanent address when comparing plans. If Medicare Plan Compare asks you to choose a county, verify it before checking your Deer Park pharmacy and Spokane specialists.", ["/medicare-stevens-county", "Compare care across the county line"]],
+  "99019": ["Can I use a doctor across the Idaho state line?", "If you live in Liberty Lake and see a clinician in Post Falls, look up the Idaho office in the directory for your Washington plan. Ask what you would owe for a planned appointment there and whether you need advance approval.", doctors],
+  "99021": ["How do I compare a Mead clinic with care farther south?", "Check which north Spokane or downtown location your specialist uses for follow-ups. Ask if the same clinician is covered at both locations before planning recurring trips from Mead.", doctors],
+  "99022": ["How should I plan refills if I live in Medical Lake?", "Compare the annual cost of a local pickup with a pharmacy along a regular trip to Spokane. Ask whether mail delivery is available, how long it takes and how you can get an urgent refill locally.", pharmacy],
+};

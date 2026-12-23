@@ -223,12 +223,12 @@ least-privilege role for those two read/session permissions.
 - `fullName`, `email`, `phone`, `zip`, `message`
 - `emailNorm`, `phoneNorm` — normalized identities used for dedupe
 - `source` (`homepage` | `contact` | `rx-drug-review` | `compare-medicare-options` | `turning-65-medicare-spokane` | `working-past-65-medicare` | `helping-parent-with-medicare` | `medicare-appointment-checklist` | `medicare-plan-review-spokane` | `medicare-enrollment-resources` | `medicare-advantage` | `medicare-supplements` | `medicare-part-d` | `supplemental-insurance` | `advantage-vs-supplement` | `medicare-spokane` | `medicare-spokane-valley` | `medicare-liberty-lake` | `medicare-cheney` | `medicare-airway-heights` | `medicare-medical-lake` | `medicare-mead` | `medicare-deer-park` | `unknown`)
-- Attribution: `sourcePath`, `referrer`, `utm`, `clientSubmittedAt`
+- Attribution includes `landingPath`, `articlePath`, `sourcePath`, referrer origin, allowed campaign labels, a paid-search indicator, the optional inquiry category and `clientSubmittedAt`.
 - Server stamps: `submittedAt` (Firestore Timestamp), `submittedAtIso`, `createdAt` (`serverTimestamp`)
 - Workflow: `status: "new"`, `siteSource: "medicareinspokane.com"`
 - CRM sync tracking: `crmSyncStatus`, `crmSyncAttempts`, `crmContactId`, `crmLastAttemptAt`, `crmLastAttemptAtIso`, `crmLastError`, `crmLastResponseStatus`, `crmEndpointPath`
 
-If the same normalized email **or** phone submits again within 10 minutes, the existing document id is returned with `duplicate: true` instead of creating a new doc. If that recent lead has not synced to the CRM yet, the server retries the CRM sync against the existing Firestore backup before responding.
+During a 10-minute window, a repeated request must match the normalized name, email, phone, ZIP, message, inquiry category and source page to reuse a receipt. A shared household phone or inbox alone cannot suppress a request. A repeat submission can retry a failed CRM delivery or one still pending after 30 seconds. Retries use the original saved details and a stable CRM idempotency key. Monitor `failed` and stale `pending` receipts separately for recovery.
 
 The Firebase Admin SDK is only ever imported via `lib/firebase-admin.ts`, and the CRM client lives in the server-only `lib/crm.ts`. Both are only called from the Node.js route handler, so the Firestore credentials and CRM API key are never exposed to the browser.
 
@@ -340,9 +340,13 @@ Production uses the direct GA4 stream configured by `NEXT_PUBLIC_GA_MEASUREMENT_
 | Measurement | Source and meaning |
 |---|---|
 | Completed help requests | `generate_lead` fires after the server saves a new request. Failed and duplicate submissions do not count. |
+| CRM receipts | `crm_lead_received` follows a confirmed CRM submission, including recovery on retry. Reconcile against saved CRM submissions before reporting. |
+| Contact options | `appointment_click`, `guide_request_click` and `team_intro_click` count clicks on tagged actions. Count actual bookings from the CRM calendar. |
 | Article-assisted requests | `article_path` is the most recent recognized guide visited on the tab within 30 minutes, including the Providence, Costco/SCAN and Medigap guides. Register it as an event-scoped custom dimension in GA4 to report on it. Use GA4's Landing page dimension for the session entrance. |
 | Phone taps | `phone_click` records clicks on the agency phone link. Use the phone provider's answered-call records to count connected calls. |
 | Booked reviews | Count confirmed calendar appointments in the CRM. A website lead or phone tap alone does not confirm an appointment. Saved website leads carry `articlePath`; the CRM receives it in the form submission's `metadata.articlePath` so staff can match an attributed submission to its contact and appointment. |
+
+First touch is retained in the tab for 30 minutes of inactivity. The CRM receives the original public URL as `landingPage`, the submission URL as `sourceUrl` and campaign fields as `utmSource`, `utmMedium`, `utmCampaign` and `utmContent`. Update the approved labels in `lib/utm.ts` when introducing new campaigns. The private CRM field `metadata.inquiryType` distinguishes a self-reported service request from shopping intent and an unspecified purpose. Confirm new customers in CRM records.
 
 The website sends no form names, email addresses, phone numbers, medical information or lead IDs as analytics event parameters.
 
@@ -388,7 +392,7 @@ Run through this before flipping DNS to the Cloud Run URL.
 **Forms & lead capture**
 - [ ] Submitting the homepage form creates a Firestore doc in `website_leads`
 - [ ] Submitting the contact form (with message) creates a doc with `message` populated
-- [ ] Re-submitting the same email/phone within the dedupe window updates the existing doc rather than duplicating
+- [ ] An identical retry reuses its receipt. Different applicants with the same phone or email each get a separate receipt.
 - [ ] On success, the GTM dataLayer contains a `generate_lead` event with **no** name/email/phone/ZIP fields
 - [ ] GTM Preview mode confirms the event fires and contains only the whitelisted fields
 

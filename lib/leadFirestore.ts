@@ -2,6 +2,7 @@ import type { ArticlePath } from "./articleAttribution";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { cleanString, normalizeEmail, normalizePhone } from "./leadValidation";
 import { CRM_SYNC_STATUS, SITE_SOURCE } from "./leadConstants";
+import type { InquiryType } from "./contactReasons";
 import type { UtmParams } from "./utm";
 
 export interface LeadFirestoreDocumentInput {
@@ -12,6 +13,9 @@ export interface LeadFirestoreDocumentInput {
   message?: string;
   source: string;
   sourcePath?: string;
+  inquiryType?: InquiryType;
+  landingPath?: string;
+  searchAdClick?: boolean;
   articlePath?: ArticlePath;
   referrer?: string;
   utm?: UtmParams;
@@ -19,7 +23,10 @@ export interface LeadFirestoreDocumentInput {
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return Object.prototype.toString.call(value) === "[object Object]";
+  // Preserve Firestore Timestamp and FieldValue instances for the time-range query.
+  if (value === null || typeof value !== "object") return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
 }
 
 function stripUndefinedDeep<T>(value: T): T {
@@ -59,6 +66,9 @@ export function buildLeadFirestoreDocument(payload: LeadFirestoreDocumentInput, 
     source: payload.source,
     sourcePath: cleanString(payload.sourcePath) ?? null,
     articlePath: payload.articlePath,
+    landingPath: payload.landingPath,
+    inquiryType: payload.inquiryType,
+    searchAdClick: payload.searchAdClick,
     referrer: cleanString(payload.referrer) ?? null,
     utm: utm && Object.keys(utm).length ? utm : null,
     clientSubmittedAt: cleanString(payload.clientSubmittedAt) ?? null,

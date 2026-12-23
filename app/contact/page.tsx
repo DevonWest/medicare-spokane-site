@@ -1,3 +1,4 @@
+import BookingOption from "@/components/BookingOption";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
@@ -181,13 +182,18 @@ export default function ContactPage() {
           {/* Form */}
           <div id="contact-form" className="scroll-mt-[calc(var(--mobile-header-offset)+0.75rem)]">
             <LeadForm
+              publicForm
+              submitLabel="Request a Call or Email"
+              successBody="Our Spokane team will follow up about your request. We typically respond the same business day during office hours."
+              zipHelperText="Optional. Your ZIP code helps us check local coverage options."
               source="contact"
               heading="Send Us a Message"
-              subheading="Share a few details and a licensed agent will get back to you."
+              subheading="For an office or phone appointment, include a preferred day and time. Our team will confirm availability."
               showMessage
               showRequestReason
               disclosureText={`By submitting, you request contact from a licensed insurance professional at Health Insurance Options LLC about your insurance question. There is no obligation to enroll. ${siteConfig.disclaimer}`}
             />
+            <BookingOption requested={false} />
           </div>
         </div>
       </section>

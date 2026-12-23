@@ -1,6 +1,6 @@
 import "server-only";
 
-import parse from "html-react-parser";
+import parse, { Element } from "html-react-parser";
 import type { ReactNode } from "react";
 import type { KnowledgeCmsArticle } from "./knowledgeCms";
 import { replaceKnowledgeCmsPublicLeadForm } from "./knowledgeCmsPublicLeadFormAdapter";
@@ -14,12 +14,18 @@ import {
 export function renderKnowledgeCmsNativeRepresentationBody(
   body: KnowledgeCmsNativeRepresentationBody,
   entryId?: string,
+  publicOptions?: { beforeForm: ReactNode },
 ): ReactNode {
   return parse(decodeKnowledgeCmsNativeRepresentationBody(body).html, {
-    replace: entryId
-      ? (node, index) =>
-          replaceKnowledgeCmsPublicLeadForm(entryId, node, index)
-      : undefined,
+    replace(node, index) {
+      if (!entryId) return;
+      // On mobile, jump directly to the form instead of the explanatory column.
+      if (publicOptions && entryId === "annual-plan-review" && node instanceof Element &&
+          node.name === "section" && node.attribs.id === "plan-review-form") {
+        delete node.attribs.id;
+      }
+      return replaceKnowledgeCmsPublicLeadForm(entryId, node, index, publicOptions);
+    },
   });
 }
 

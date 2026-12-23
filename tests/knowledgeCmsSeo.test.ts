@@ -457,6 +457,7 @@ test("record audit does not treat a published indexing-blocked control note as p
     },
   });
   const opportunities = buildKnowledgeCmsRecordOpportunities([control]);
+  assert.ok(opportunities.some((item) => item.title.startsWith("Replace the private migration note")));
 
   assert.equal(
     opportunities.some((item) => item.title.startsWith("Build out")),

@@ -22,20 +22,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     ...spokaneDecisionGuides.map(guide => ({ url: baseUrl + guide.path, lastModified: guide.published })),
     { url: baseUrl, lastModified: latestMarketUpdate, changeFrequency: "weekly", priority: 1.0 },
-    { url: `${baseUrl}/our-team`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${baseUrl}/our-team`, lastModified: "2026-12-22", changeFrequency: "monthly", priority: 0.85 },
     {
       url: `${baseUrl}${siteConfig.editorialStandardsPath}`,
       changeFrequency: "yearly",
       priority: 0.5,
     },
-    { url: `${baseUrl}/medicare-advantage`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/medicare-supplements`, lastModified: "2026-11-29", changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/medicare-part-d`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/medicare-advantage`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/medicare-supplements`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/medicare-part-d`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/medicare-stevens-county`, lastModified: "2026-09-05", changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/compare-medicare-options`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/rx-drug-review`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/compare-medicare-options`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/rx-drug-review`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.8 },
     {
-      url: `${baseUrl}/medicare-plan-review-spokane`,
+      url: `${baseUrl}/medicare-plan-review-spokane`, lastModified: "2026-12-22",
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -70,10 +70,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     { url: `${baseUrl}/supplemental-insurance`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/carriers`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${baseUrl}/carriers`, lastModified: "2026-12-22", changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/testimonials`, changeFrequency: "monthly", priority: 0.7 },
     {
-      url: `${baseUrl}/turning-65-medicare-spokane`,
+      url: `${baseUrl}/turning-65-medicare-spokane`, lastModified: "2026-12-22",
       changeFrequency: "weekly",
       priority: 0.85,
     },
@@ -83,7 +83,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     },
     {
-      url: `${baseUrl}/working-past-65-medicare`,
+      url: `${baseUrl}/working-past-65-medicare`, lastModified: "2026-12-22",
       changeFrequency: "weekly",
       priority: 0.75,
     },
@@ -145,13 +145,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const localPages: MetadataRoute.Sitemap = getAllLocalMedicarePaths().map((path) => ({
     url: `${baseUrl}${path}`,
-    ...(path === "/medicare-spokane" ? { lastModified: "2026-09-05" } : {}),
+    ...(path === "/medicare-spokane" ? { lastModified: "2026-12-22" } : {}),
     changeFrequency: "monthly",
     priority: getLocalPagePriority(path),
   }));
 
   const zipPages: MetadataRoute.Sitemap = getAllZips().map((zip) => ({
     url: `${baseUrl}/zip/${zip}`,
+    lastModified: "2026-12-22",
     changeFrequency: "monthly",
     priority: 0.6,
   }));

@@ -6,7 +6,7 @@ import { isArticlePath } from "@/lib/articleAttribution";
 import type { LeadRequestPayload } from "@/lib/leadPayload";
 import { LEAD_SOURCES, type LeadSource } from "@/lib/leadSources";
 import { cleanString, validateLeadRequest } from "@/lib/leadValidation";
-import type { UtmParams } from "@/lib/utm";
+import { publicPath, referrerOrigin, sanitizeUtm } from "@/lib/utm";
 
 // firebase-admin requires Node APIs — opt out of the Edge runtime explicitly.
 export const runtime = "nodejs";
@@ -14,24 +14,11 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_SOURCES: readonly LeadSource[] = LEAD_SOURCES;
 
-const UTM_KEYS: Array<keyof UtmParams> = ["source", "medium", "campaign", "term", "content"];
-
 function clip(value: unknown, max: number): string | undefined {
   if (value === undefined || value === null) return undefined;
   const str = String(value);
   if (!str) return undefined;
   return str.slice(0, max);
-}
-
-function sanitizeUtm(value: unknown): UtmParams | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const raw = value as Record<string, unknown>;
-  const out: UtmParams = {};
-  for (const key of UTM_KEYS) {
-    const v = clip(raw[key], 200);
-    if (v) out[key] = v;
-  }
-  return Object.keys(out).length ? out : undefined;
 }
 
 function getRequestLogContext(payload: Partial<LeadPayload>, source: LeadSource): Record<string, unknown> {
@@ -61,6 +48,9 @@ export async function handleLeadPost(
   let body: Partial<LeadRequestPayload> & Record<string, unknown>;
   try {
     body = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+    }
   } catch {
     const firebase = getFirebaseAdminEnvSummary();
     console.warn("[api/leads] Invalid JSON payload.", {
@@ -82,9 +72,15 @@ export async function handleLeadPost(
     zip: clip(body.zip, 10),
     message: clip(body.message, 2000),
     source,
-    sourcePath: clip(body.sourcePath, 500),
+    // A new CMS route may precede the allowlist. Preserve the request without
+    // storing its unrecognized path or using it to attribute an acquisition.
+    sourcePath: publicPath(body.sourcePath) ??
+      (typeof body.sourcePath === "string" && body.sourcePath.startsWith("/") ? "/unknown" : undefined),
+    landingPath: publicPath(body.landingPath),
+    searchAdClick: body.searchAdClick === true,
+    inquiryType: body.inquiryType === "prospect" || body.inquiryType === "service" ? body.inquiryType : "unspecified",
     articlePath: isArticlePath(body.articlePath) ? body.articlePath : undefined,
-    referrer: clip(body.referrer, 500),
+    referrer: referrerOrigin(body.referrer),
     utm: sanitizeUtm(body.utm),
     clientSubmittedAt: clip(body.clientSubmittedAt, 40),
   };

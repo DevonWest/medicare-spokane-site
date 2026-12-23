@@ -794,6 +794,8 @@ test("complete 45-record readiness and all-22 shadow parity produce only a guard
       ? [
           {
             ...record,
+            // The revision under review contains editorial copy, not the migration draft.
+            body: `## ${record.title}\n\n${record.summary}\n\nBefore your appointment, list your questions and gather any letters you received about changes to your coverage.`,
             status: "published" as const,
             review: {
               reviewerAgentSlug: "lynn-wold",

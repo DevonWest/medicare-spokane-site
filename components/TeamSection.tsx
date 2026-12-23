@@ -47,6 +47,7 @@ export default function TeamSection({ members, showContactCTA = false }: TeamSec
                     src={member.image}
                     alt={`Photo of ${member.name}, ${member.title}`}
                     width={600}
+                    sizes="(min-width: 1280px) 280px, (min-width: 1024px) 23vw, (min-width: 640px) 48vw, 95vw"
                     height={800}
                     className="h-full w-full object-cover"
                   />
@@ -92,7 +93,7 @@ export default function TeamSection({ members, showContactCTA = false }: TeamSec
 
                 <div className="mt-5 flex flex-col gap-2">
                   <Link
-                    href="/contact"
+                    href="/contact#contact-form"
                     className="inline-flex min-h-11 items-center justify-center bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-3 rounded-lg transition-colors"
                   >
                     Request a Call
@@ -117,7 +118,7 @@ export default function TeamSection({ members, showContactCTA = false }: TeamSec
       {showContactCTA && (
         <div className="mt-10 text-center">
           <Link
-            href="/contact"
+            href="/contact#contact-form"
             className="inline-flex items-center justify-center bg-white border-2 border-blue-700 text-blue-700 hover:bg-blue-700 hover:text-white font-semibold px-8 py-3 rounded-lg transition-colors text-base"
           >
             Contact Our Team

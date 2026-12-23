@@ -1,3 +1,5 @@
+import BookingOption from "@/components/BookingOption";
+import MeetSpokaneAgents from "@/components/MeetSpokaneAgents";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
@@ -86,8 +88,9 @@ export default function ProvidenceMedicareAdvantagePlansSpokanePage() {
             <aside className="rounded-2xl bg-white p-5 text-slate-900 shadow-md sm:p-6">
               <h2 className="text-xl font-bold">Need help keeping your doctors?</h2>
               <p className="mt-2 leading-relaxed">A local licensed agent can check your doctors and prescriptions against the plans we represent at no cost to you.</p>
-              <Link href={reviewPath} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-3 text-center font-bold text-white hover:bg-blue-800">Get help comparing plans</Link>
+              <Link data-site-action="guide_request_click" href={reviewPath} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-3 text-center font-bold text-white hover:bg-blue-800">Get help comparing plans</Link>
               <a href={telHref} className={`mt-1 flex min-h-11 items-center justify-center ${linkClass}`}>Call {siteConfig.phone}</a>
+              <BookingOption requested={false} />
             </aside>
           </div>
         </div>
@@ -141,7 +144,8 @@ export default function ProvidenceMedicareAdvantagePlansSpokanePage() {
           <h2 id="verify-plan" className="text-2xl font-bold text-slate-950">Check your plan before you enroll</h2>
           <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">Have your plan name, doctor’s name and clinic address handy. Ask the carrier, “Is this doctor at this address in my network for 2027?” Then call the clinic to confirm it can see you under that plan.</p>
           <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">If your doctor is leaving and you already have an appointment, use our <Link href="/doctor-leaving-medicare-advantage-network-spokane" className={linkClass}>network change call checklist</Link> to ask about that visit before comparing plans.</p>
-          <p className="mt-4"><Link href={reviewPath} className={linkClass}>Request a no-cost plan review</Link> or call <a href={telHref} className={linkClass}>{siteConfig.phone}</a>.</p>
+          <p className="mt-4"><Link data-site-action="guide_request_click" href={reviewPath} className={linkClass}>Request a no-cost plan review</Link> or call <a href={telHref} className={linkClass}>{siteConfig.phone}</a>.</p>
+          <MeetSpokaneAgents />
           <h3 className="mt-8 font-bold text-slate-900">Provider and insurer sources</h3>
           <ul className="mt-2 space-y-2">
             {["providence-washington-medicare", "aetna-provider-directory", "providence-uhc-washington", "uhc-providence-2027", "providence-plan-exit", "asuris-spokane-exit"].map((id) => {

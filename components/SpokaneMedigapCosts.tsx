@@ -10,43 +10,43 @@ export default function SpokaneMedigapCosts() {
           What do Plan G and Plan N cost in Spokane County?
         </h2>
         <p>
-          Washington’s October 8, 2026 Medigap chart lists these monthly premiums for Insurance Company of North America (INA) for people age 65 and older. Check the price for your ZIP code, payment method, discounts and
-          coverage start date, especially if you are shopping for 2027.
+          For coverage starting January 1, 2027, Washington’s insurance commissioner lists the
+          following Insurance Company of North America (INA) premiums for people age 65 and older.
+          These are examples from one insurer. Confirm your rate, discounts and start date before switching.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse bg-white text-left text-base leading-6">
             <caption className="sr-only">Insurance Company of North America (INA) monthly and annualized premiums for Washington residents age 65 and older</caption>
             <thead className="bg-blue-100 text-gray-950">
               <tr>
-                <th scope="col" className="p-3">Medigap policy</th>
-                <th scope="col" className="p-3">Monthly premium</th>
-                <th scope="col" className="p-3">12 months at this rate</th>
+                <th scope="col" className="p-2 sm:p-3">Medigap policy</th>
+                <th scope="col" className="p-2 sm:p-3">Monthly premium</th>
+                <th scope="col" className="p-2 sm:p-3">12 months at this rate</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b border-slate-200">
-                <th scope="row" className="p-3">Standard Plan G</th>
-                <td className="p-3">$257</td>
-                <td className="p-3">$3,084</td>
+                <th scope="row" className="p-2 sm:p-3">Standard Plan G</th>
+                <td className="p-2 sm:p-3">$298</td>
+                <td className="p-2 sm:p-3">$3,576</td>
               </tr>
               <tr>
-                <th scope="row" className="p-3">Plan N</th>
-                <td className="p-3">$191</td>
-                <td className="p-3">$2,292</td>
+                <th scope="row" className="p-2 sm:p-3">Plan N</th>
+                <td className="p-2 sm:p-3">$221</td>
+                <td className="p-2 sm:p-3">$2,652</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          At these rates, Plan N saves $792 in premiums over 12 months. For example, four office
-          visits with a $20 Plan N copay each would use $80 of that saving, leaving $712 if all
+          At these rates, Plan N costs $77 less per month, or $924 less over 12 months, in premiums. For example, four office
+          visits with a $20 Plan N copay each would use $80 of that saving, leaving $844 if all
           other costs were equal. Your result depends on your care. Plan N can also charge up to
           $50 for an emergency room visit without inpatient admission and leaves you responsible
           for any Part B excess charges. Both plans leave you responsible for the Part B deductible.
         </p>
         <p>
-          The annual Part B deductible is $283 in 2026 and $292 in 2027. For the
-          high-deductible version of Plan G, the annual threshold is $2,950 in 2026 and $3,050 in 2027.
+          The 2027 Part B deductible is $292. High-deductible Plan G has a separate $3,050 threshold in 2027.
           The table shows standard Plan G. Budget separately for your Part B premium and any drug coverage.
         </p>
         <p>
@@ -56,7 +56,7 @@ export default function SpokaneMedigapCosts() {
         </p>
         <p className="text-base">
           <a href="https://www.insurance.wa.gov/sites/default/files/2025-04/medicare-supp-plans.pdf" className={sourceLink}>
-            Washington’s approved Medigap premium chart (PDF)
+            Washington’s 2027 Medigap premium chart (PDF, page 2, rates as of December 14, 2026)
           </a>
           {" · "}
           <a href="https://www.medicare.gov/health-drug-plans/medigap/basics/compare-plan-benefits" className={sourceLink}>

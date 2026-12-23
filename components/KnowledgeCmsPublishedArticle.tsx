@@ -5,7 +5,12 @@ import KnowledgePageEnhancements from "@/components/KnowledgePageEnhancements";
 import LeadForm from "@/components/LeadForm";
 import MedicarePlanNavigation, { planNavigationPaths } from "@/components/MedicarePlanNavigation";
 import SpokaneMedigapCosts from "@/components/SpokaneMedigapCosts";
-import type { KnowledgeCmsArticle } from "@/lib/knowledgeCms";
+import SpokaneDecisionGuide from "@/components/SpokaneDecisionGuide";
+import { hasPrivateArticleCopy, isKnowledgeCmsReviewExpired, type KnowledgeCmsArticle } from "@/lib/knowledgeCms";
+import { resolveCurrentEditorialReviewerVerification, resolveVerifiedEditorialReviewer } from "@/lib/editorial";
+import { getTeamMemberProfilePath } from "@/lib/team";
+import { getKnowledgeEntryByPath } from "@/lib/knowledgeCenter";
+import { publicArticleForm } from "@/lib/knowledgeCmsLeadFormOptions";
 import { LEAD_SOURCES, type LeadSource } from "@/lib/leadSources";
 import { siteConfig, telHref } from "@/lib/site";
 
@@ -16,6 +21,41 @@ function leadSourceForPath(path: string): LeadSource {
     : "unknown";
 }
 
+function getArticleReview(article: KnowledgeCmsArticle, now = new Date()) {
+  const review = article.review;
+  if (
+    article.status !== "published" || !review?.reviewedBy || !review.decisionNote?.trim() || !article.publication ||
+    !Number.isFinite(Date.parse(review.reviewedAt)) || !Number.isFinite(Date.parse(article.publication.publishedAt)) ||
+    /migration record|parity evidence|shadow.parity/i.test(review.decisionNote) ||
+    isKnowledgeCmsReviewExpired(review, now) ||
+    Date.parse(review.reviewedAt) > Math.min(now.getTime(), Date.parse(article.publication.publishedAt))
+  ) return null;
+  const verification = resolveCurrentEditorialReviewerVerification(review.reviewerAgentSlug, now);
+  if (
+    !verification || verification.id !== review.reviewerVerificationId ||
+    verification.verifiedAt > review.reviewedAt.slice(0, 10)
+  ) return null;
+  const person = resolveVerifiedEditorialReviewer(review.reviewerAgentSlug, verification.id, now);
+  if (!person?.active) return null;
+  return { person, reviewedAt: review.reviewedAt };
+}
+
+function ArticleReview({ article }: { article: KnowledgeCmsArticle }) {
+  const review = getArticleReview(article);
+  if (!review) return null;
+  const { person } = review;
+  const date = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles", dateStyle: "long",
+  }).format(new Date(review.reviewedAt));
+  return (
+    <p className="mb-7 text-base text-slate-600">
+      Reviewed by <Link className="font-semibold text-blue-800 underline" href={getTeamMemberProfilePath(person)}>
+        {person.name}
+      </Link>, {person.title}, on <time dateTime={review.reviewedAt}>{date}</time>.
+    </p>
+  );
+}
+
 export default function KnowledgeCmsPublishedArticle({
   article,
   path,
@@ -23,6 +63,11 @@ export default function KnowledgeCmsPublishedArticle({
   article: KnowledgeCmsArticle;
   path: string;
 }) {
+  // The route normally selects the verified backup before reaching this component.
+  if (hasPrivateArticleCopy(article)) return null;
+  const entry = getKnowledgeEntryByPath(path);
+  const form = entry && publicArticleForm(entry.id);
+  const healthInsurance = entry?.categoryId === "health-insurance";
   return (
     <div
       data-knowledge-cms-article={article.id}
@@ -59,7 +104,7 @@ export default function KnowledgeCmsPublishedArticle({
                 href="#cms-article-help"
                 className="inline-flex items-center justify-center rounded-lg border border-blue-300 bg-blue-900 px-7 py-3 text-lg font-semibold text-white transition-colors hover:bg-blue-950"
               >
-                Request Local Help
+                {healthInsurance ? "Request Health Insurance Help" : "Request Local Help"}
               </Link>
             </div>
           </div>
@@ -68,15 +113,18 @@ export default function KnowledgeCmsPublishedArticle({
 
       {path === "/medicare-supplements" ? <SpokaneMedigapCosts /> : null}
 
-      <main className="bg-white px-4 py-14 sm:py-16">
-        <article className="mx-auto max-w-3xl text-gray-800">
+      <div className="bg-white px-4 py-14 sm:py-16">
+        <article data-cms-content="article" className="mx-auto max-w-3xl text-gray-800">
+          <ArticleReview article={article} />
           <PublishedArticleBody body={article.body} sources={article.sources} />
         </article>
-      </main>
+      </div>
 
       {(planNavigationPaths as readonly string[]).includes(path) ? (
         <MedicarePlanNavigation currentPath={path} />
       ) : null}
+
+      <SpokaneDecisionGuide path={path} />
 
       <section id="cms-article-help" className="border-y border-blue-100 bg-blue-50 px-4 py-14">
         <div
@@ -84,10 +132,13 @@ export default function KnowledgeCmsPublishedArticle({
           className="mx-auto max-w-3xl scroll-mt-4"
         >
           <LeadForm
-            source={leadSourceForPath(path)}
-            heading="Request Local Help"
-            subheading="Share a few details and a licensed local agent can help you understand the options we represent."
-            showMessage
+            {...(form ?? {
+              source: leadSourceForPath(path),
+              heading: "Request Local Help",
+              subheading: "Share a few details and a licensed local agent can help you understand the options we represent.",
+              showMessage: true,
+              publicForm: true,
+            })}
           />
         </div>
       </section>

@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BookingOption from "@/components/BookingOption";
 import FriendlyIllustration from "@/components/FriendlyIllustration";
 import { lastArticlePath } from "@/lib/articleAttribution";
 import { buildLeadFormFields, buildLeadRequestPayload } from "@/lib/leadPayload";
 import { submitLeadRequest } from "@/lib/leadSubmissionClient";
 import type { LeadSource } from "@/lib/leadSources";
 import { validateLead, validateLeadRequest } from "@/lib/leadValidation";
-import { captureUtmFromLocation } from "@/lib/utm";
+import { captureFirstTouch } from "@/lib/utm";
 import { trackFormStart, trackLeadConversion } from "@/lib/analytics";
 import { CONTACT_REASONS } from "@/lib/contactReasons";
 
 interface LeadFormProps {
   source: LeadSource;
+  publicForm?: boolean;
   heading?: string;
   subheading?: string;
   showMessage?: boolean;
@@ -29,6 +31,7 @@ type FieldErrors = Partial<Record<"fullName" | "email" | "phone" | "zip" | "mess
 
 export default function LeadForm({
   source,
+  publicForm = false,
   heading = "Request a Free Medicare Review",
   subheading = "Fill out the form and a licensed agent will contact you. There is no cost or obligation.",
   showMessage = false,
@@ -42,6 +45,7 @@ export default function LeadForm({
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [offerBooking, setOfferBooking] = useState(false);
   const formStarted = useRef(false);
   const successRef = useRef<HTMLDivElement>(null);
 
@@ -52,11 +56,6 @@ export default function LeadForm({
         : "border border-gray-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
     }`;
   }
-
-  // Capture UTMs once on mount so they survive client-side navigation.
-  useEffect(() => {
-    captureUtmFromLocation();
-  }, []);
 
   useEffect(() => {
     if (status !== "success") return;
@@ -86,14 +85,12 @@ export default function LeadForm({
     setStatus("submitting");
 
     // Capture attribution data at submit time.
-    const utm = captureUtmFromLocation();
     const requestPayload = buildLeadRequestPayload({
       fields,
       source,
       articlePath: lastArticlePath(),
       sourcePath: typeof window !== "undefined" ? window.location.pathname : "/",
-      referrer: typeof document !== "undefined" ? document.referrer || undefined : undefined,
-      utm: Object.keys(utm).length ? utm : undefined,
+      ...captureFirstTouch(),
       clientSubmittedAt: new Date().toISOString(),
     });
     const requestValidation = validateLeadRequest(requestPayload);
@@ -111,6 +108,11 @@ export default function LeadForm({
       return;
     }
 
+    const reason = formData.get("requestReason");
+    const medicareRequest = source === "contact"
+      ? CONTACT_REASONS.slice(0, 3).some(value => value === reason)
+      : !source.includes("health-insurance") && !["supplemental-insurance", "review-feedback", "unknown"].includes(source);
+    setOfferBooking(medicareRequest && fields.inquiryType !== "service" && reason !== CONTACT_REASONS[4]);
     setStatus("success");
     setErrorMessage("");
     setFieldErrors({});
@@ -136,6 +138,7 @@ export default function LeadForm({
           </div>
           <h3 className="mb-3 text-2xl font-semibold text-green-950">Thank you — we received your request.</h3>
           <p className="text-base leading-7 text-slate-800">{successBody}</p>
+          {offerBooking && <BookingOption />}
           <p className="mt-3 text-base font-medium text-slate-900">Need help right away? Call 509-353-0476.</p>
           <a
             href="tel:5093530476"
@@ -147,6 +150,7 @@ export default function LeadForm({
       )}
 
         <form
+          id={publicForm ? "request-help-form" : undefined}
           onFocusCapture={() => {
             if (!formStarted.current) {
               trackFormStart(source);
@@ -282,15 +286,18 @@ export default function LeadForm({
             <div className="sm:col-span-2">
               <label htmlFor="lead-message" className="mb-1 block text-sm font-medium text-gray-700">
                 How can we help?{" "}
-                <span className="font-normal text-gray-500">(turning 65, comparing plans, helping a parent, etc.)</span>
+                <span className="font-normal text-gray-500">{publicForm ? "(optional)" : "(turning 65, comparing plans, helping a parent, etc.)"}</span>
               </label>
+              {publicForm && <p id="lead-message-hint" className="mb-2 text-sm text-gray-600">
+                A brief question is enough. Please leave out medical details, ID numbers and financial information.
+              </p>}
               <textarea
                 id="lead-message"
                 name="message"
                 rows={4}
                 maxLength={showRequestReason ? 1850 : undefined}
                 aria-invalid={fieldErrors.message ? "true" : "false"}
-                aria-describedby={fieldErrors.message ? "lead-message-error" : undefined}
+                aria-describedby={[publicForm && "lead-message-hint", fieldErrors.message && "lead-message-error"].filter(Boolean).join(" ") || undefined}
                 className={getFieldClassName(Boolean(fieldErrors.message))}
               />
               {fieldErrors.message && (
