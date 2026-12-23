@@ -14,6 +14,7 @@ function cmsHtml(input: {
   path: string;
   schemas: string[];
   link?: string;
+  copy?: string;
 }) {
   return `<!doctype html><html><head>
     <link rel="canonical" href="https://www.medicareinspokane.com${input.path}">
@@ -21,6 +22,10 @@ function cmsHtml(input: {
       "@graph": input.schemas.map((type) => ({ "@type": type })),
     })}</script>
     </head><body data-knowledge-cms-article="article" data-knowledge-cms-revision="5">
+    <h1>Preparing for a Medicare review</h1>
+    <article data-cms-content="article">
+      <p>${input.copy ?? "Bring your coverage letter and a list of your doctors and pharmacies. Ask the agent to walk through your questions and compare the costs of your current coverage with other options."}</p>
+    </article>
     <form></form><a href="${input.link ?? "/resources"}">Resource</a></body></html>`;
 }
 
@@ -28,13 +33,14 @@ async function withServer(input: {
   path?: string;
   schemas?: string[];
   link: string;
+  copy?: string;
 }, callback: (baseUrl: string) => Promise<void>) {
   const path = input.path ?? "/medicare-appointment-checklist";
   const schemas = input.schemas ?? ["BreadcrumbList", "FAQPage", "WebPage"];
   const server = createServer((request, response) => {
     if (request.url === path) {
       response.setHeader("x-knowledge-cms-cutover", "routed");
-      response.end(cmsHtml({ path, schemas, link: input.link }));
+      response.end(cmsHtml({ path, schemas, link: input.link, copy: input.copy }));
       return;
     }
     if (["/", "/medicare-spokane", "/resources"].includes(request.url ?? "")) {
@@ -57,9 +63,23 @@ async function withServer(input: {
 test("steady-state verifier checks routing, SEO contracts, forms, static routes, and links", async () => {
   await withServer({ link: "/resources" }, async (baseUrl) => {
     const result = await run(process.execPath, [verifier, "--url", baseUrl, "--routes", "appointment-checklist"]);
-    assert.match(result.stdout, /Verified CMS, canonical, indexing, schema, and forms/);
+    assert.match(result.stdout, /Verified CMS content, canonical, indexing, schema, and forms/);
     assert.match(result.stdout, /Verified 1 unique internal links and 3 protected static routes/);
   });
+});
+
+test("steady-state verifier rejects private migration notes and empty editorial content", async () => {
+  for (const [copy, failure] of [
+    ["Private migration control record. The live public page remains the verified static React route. This Markdown is an editorial control note only.", /exposed internal migration copy/],
+    ["", /no substantive editorial copy/],
+  ] as const) {
+    await withServer({ link: "/resources", copy }, async (baseUrl) => {
+      await assert.rejects(
+        run(process.execPath, [verifier, "--url", baseUrl, "--routes", "appointment-checklist"]),
+        failure,
+      );
+    });
+  }
 });
 
 test("steady-state verifier fails on a broken internal link", async () => {
@@ -84,7 +104,7 @@ test("steady-state verifier does not require FAQ schema without governed visible
       "--routes",
       "annual-enrollment-spokane",
     ]);
-    assert.match(result.stdout, /Verified CMS, canonical, indexing, schema, and forms/);
+    assert.match(result.stdout, /Verified CMS content, canonical, indexing, schema, and forms/);
   });
 });
 
@@ -101,6 +121,6 @@ test("steady-state verifier requires the shared CMS help form on the FAQ route",
       "--routes",
       "medicare-faq",
     ]);
-    assert.match(result.stdout, /Verified CMS, canonical, indexing, schema, and forms/);
+    assert.match(result.stdout, /Verified CMS content, canonical, indexing, schema, and forms/);
   });
 });
