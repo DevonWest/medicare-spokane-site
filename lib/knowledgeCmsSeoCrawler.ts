@@ -9,6 +9,7 @@ import {
   type KnowledgeCmsSeoSiteObservation,
 } from "./knowledgeCmsSeo";
 import { containsMigrationNote } from "./knowledgeCmsContentGuard.mjs";
+import { getLegacyRedirectDestination } from "./legacyRedirects";
 import { publicMonitoringPaths } from "./publicMonitoringPaths";
 import { env } from "./runtimeValues";
 
@@ -18,7 +19,8 @@ import { env } from "./runtimeValues";
  * /healthz path, while /api/deployment-health reaches the application and
  * exposes the same revision-bound payload.
  */
-const MAX_CRAWL_PAGES = 50;
+const MAX_CRAWL_PAGES = 100;
+const PAGE_BATCH_SIZE = 12;
 const MAX_HTML_BYTES = 2_000_000;
 const REQUEST_TIMEOUT_MS = 12_000;
 const CRAWLER_USER_AGENT = "MedicareInSpokane-SEO-Monitor/1.0";
@@ -90,9 +92,14 @@ function canonicalPaths(
     }
   }
 
+  // Schedule destinations from the checked-in registry only, never a response header.
+  const watched = new Set(monitoringPaths.filter(isSafePublicPath));
+  for (const path of [...recordPaths, ...watched]) {
+    const target = getLegacyRedirectDestination(path);
+    if (target && isSafePublicPath(target)) watched.add(target);
+  }
   const governedPaths = [...recordPaths].sort();
-  const supplementaryPaths = [...new Set(monitoringPaths)]
-    .filter(isSafePublicPath)
+  const supplementaryPaths = [...watched]
     .filter((path) => !recordPaths.has(path))
     .sort();
   const supplementaryBudget = Math.min(supplementaryPaths.length, limit);
@@ -206,6 +213,22 @@ async function crawlPage(
 ): Promise<KnowledgeCmsSeoPageObservation> {
   try {
     const response = await boundedFetch(fetcher, new URL(path, origin), "text/html");
+    const expected = getLegacyRedirectDestination(path);
+    if (expected) {
+      const location = response.headers.get("location");
+      // Never store an arbitrary Location value or follow it. The registry contains
+      // root-relative paths, and the production proxy can also emit absolute URLs.
+      const matched = (response.status === 301 || response.status === 308) &&
+        isSafePublicPath(expected) && expected !== path &&
+        (location === expected || location === new URL(expected, origin).href);
+      return {
+        path,
+        status: response.status,
+        ...(matched ? { verifiedRedirect: expected } : {}),
+        h1Count: 0,
+        internalLinkCount: 0,
+      };
+    }
     const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
     if (!contentType.includes("text/html")) {
       return {
@@ -248,6 +271,15 @@ async function crawlPage(
   }
 }
 
+async function crawlPages(fetcher: CrawlerFetch, origin: URL, paths: string[]) {
+  const pages: KnowledgeCmsSeoPageObservation[] = [];
+  for (let i = 0; i < paths.length; i += PAGE_BATCH_SIZE) {
+    const batch = paths.slice(i, i + PAGE_BATCH_SIZE);
+    pages.push(...await Promise.all(batch.map((path) => crawlPage(fetcher, origin, path))));
+  }
+  return pages;
+}
+
 async function checkSiteResource(
   fetcher: CrawlerFetch,
   origin: URL,
@@ -278,7 +310,7 @@ export async function crawlKnowledgeCmsSite(
   );
 
   const [pages, healthOk, sitemapOk, robotsOk] = await Promise.all([
-    Promise.all(paths.map((path) => crawlPage(fetcher, origin, path))),
+    crawlPages(fetcher, origin, paths),
     checkSiteResource(
       fetcher,
       origin,
