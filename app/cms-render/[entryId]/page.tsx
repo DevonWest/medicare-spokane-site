@@ -1,6 +1,9 @@
+import { cache } from "react";
+import SpokaneDecisionGuide from "@/components/SpokaneDecisionGuide";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import AppointmentReviewInvitation from "@/components/AppointmentReviewInvitation";
 import KnowledgeCmsPublishedArticle from "@/components/KnowledgeCmsPublishedArticle";
 import SpokaneMedigapCosts from "@/components/SpokaneMedigapCosts";
@@ -30,6 +33,9 @@ type PageProps = {
   params: Promise<{ entryId: string }>;
 };
 
+// Use a single record revision for the canonical, title and visible article.
+const getPublicArticle = cache((entryId: string) => loadKnowledgeCmsPublicRoute({ entryId }));
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -40,7 +46,7 @@ export async function generateMetadata({
       robots: { index: false, follow: false, nocache: true },
     };
   }
-  const result = await loadKnowledgeCmsPublicRoute({ entryId });
+  const result = await getPublicArticle(entryId);
   const article = result.outcome === "cms_candidate" ? result.article : undefined;
   const metadata = control.target.metadata;
   const canonicalUrl = article?.discoverability.canonicalPath
@@ -81,7 +87,7 @@ export default async function KnowledgeCmsPublicRoute({ params }: PageProps) {
     notFound();
   }
 
-  let result = await loadKnowledgeCmsPublicRoute({ entryId });
+  let result = await getPublicArticle(entryId);
   if (result.outcome === "cms_candidate") {
     // Keep the immutable artifact validation as the fail-closed structure,
     // form, schema, canonical, and rollback proof. The approved article is
@@ -107,7 +113,14 @@ export default async function KnowledgeCmsPublicRoute({ params }: PageProps) {
         <KnowledgeCmsPublishedArticle article={result.article} path={expectedPath} />
       ) : (
         <>
-          {renderKnowledgeCmsNativeRepresentationBody(control.target.body, entryId)}
+          {entryId === "annual-plan-review" ? (
+            <BreadcrumbSchema items={[{ name: "Home", path: "/" }, { name: "Annual Medicare Plan Review" }]} />
+          ) : null}
+          <div data-knowledge-cms-fallback={result.reason === "private_article_copy" ? entryId : undefined}>
+            {renderKnowledgeCmsNativeRepresentationBody(control.target.body, entryId, {
+              beforeForm: <SpokaneDecisionGuide path={expectedPath} />,
+            })}
+          </div>
           {expectedPath === "/medicare-supplements" ? <SpokaneMedigapCosts /> : null}
         </>
       )}

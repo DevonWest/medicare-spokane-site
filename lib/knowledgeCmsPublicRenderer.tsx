@@ -4,6 +4,7 @@ import { getFirestoreAdmin } from "./firebase-admin";
 import {
   KNOWLEDGE_CMS_COLLECTIONS,
   parseKnowledgeCmsRecord,
+  hasPrivateArticleCopy,
   type KnowledgeCmsArticle,
 } from "./knowledgeCms";
 import {
@@ -28,6 +29,7 @@ export type KnowledgeCmsPublicRendererFallbackReason =
   | "approval_missing"
   | "article_invalid"
   | "article_missing"
+  | "private_article_copy"
   | "artifact_invalid"
   | "artifact_missing"
   | "evidence_mismatch"
@@ -146,6 +148,9 @@ async function loadKnowledgeCmsPublicRouteUnsafe(input: {
       if (record.kind !== "article") {
         return fallback(input.entryId, path, "article_invalid", input.startedAt);
       }
+      if (hasPrivateArticleCopy(record)) {
+        return fallback(input.entryId, path, "private_article_copy", input.startedAt);
+      }
       article = record;
     } catch {
       return fallback(input.entryId, path, "article_invalid", input.startedAt);
@@ -235,6 +240,9 @@ async function loadKnowledgeCmsPublicRouteUnsafe(input: {
     const record = parseKnowledgeCmsRecord(articleData);
     if (record.kind !== "article") {
       return fallback(input.entryId, path, "article_invalid", input.startedAt);
+    }
+    if (hasPrivateArticleCopy(record)) {
+      return fallback(input.entryId, path, "private_article_copy", input.startedAt);
     }
     article = record;
   } catch {

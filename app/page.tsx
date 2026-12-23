@@ -1,3 +1,4 @@
+import BookingOption from "@/components/BookingOption";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CTASection from "@/components/CTASection";
@@ -114,7 +115,7 @@ export default function HomePage() {
                 Call Now ({siteConfig.phone})
               </a>
               <Link
-                href="/contact"
+                href="#request-help-form"
                 className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-400 bg-blue-900 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-blue-950 sm:px-7 sm:text-lg"
               >
                 Request Help
@@ -170,10 +171,12 @@ export default function HomePage() {
 
           <div className="lg:pl-4">
             <LeadForm
+              publicForm
               source="homepage"
-              heading="Schedule a No-Cost Medicare Review"
+              heading="Request a No-Cost Medicare Review"
               subheading="A licensed insurance professional will reach out to help you compare options in your area."
             />
+            <BookingOption requested={false} />
             <section className="mt-4 rounded-2xl border border-blue-100 bg-white/95 p-5 shadow-sm sm:p-6">
               <h3 className="text-xl font-bold text-gray-900">What Happens After You Submit?</h3>
               <ol className="mt-4 space-y-3">
@@ -208,7 +211,7 @@ export default function HomePage() {
               Call {siteConfig.phone}
             </a>
             <Link
-              href="/contact"
+              href="#request-help-form"
               className="inline-flex items-center justify-center bg-white text-blue-700 border border-blue-300 hover:border-blue-500 font-semibold px-5 py-2.5 rounded-lg transition-colors text-sm"
             >
               Request a Consultation
@@ -358,7 +361,7 @@ export default function HomePage() {
               Call {siteConfig.phone}
             </a>
             <Link
-              href="/contact"
+              href="#request-help-form"
               className="inline-flex items-center justify-center bg-white text-blue-700 border-2 border-blue-700 hover:bg-blue-50 font-semibold px-7 py-3 rounded-lg transition-colors text-base"
             >
               Compare Plans

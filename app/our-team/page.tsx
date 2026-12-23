@@ -1,3 +1,4 @@
+import BookingOption from "@/components/BookingOption";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CTASection from "@/components/CTASection";
@@ -51,10 +52,9 @@ export default function OurTeamPage() {
             friendly, no-pressure guidance.
           </p>
           <p>
-            Every member of our team lives and works in the Spokane community. When you call us, you
-            are talking to a neighbor who knows the local healthcare landscape, the area&apos;s
-            carrier networks, and what matters most to people here. We offer no-cost consultations
-            and stay available year-round — not just during enrollment season. You can also review
+            Our licensed team serves Spokane and Eastern Washington by phone and from our
+            Spokane office. We can help you check whether your doctors, hospitals and pharmacies
+            work with the plans we represent. We offer no-cost consultations and stay available year-round. You can also review
             our{" "}
             <Link href="/medicare-spokane" className="font-semibold text-blue-700 hover:underline">
               Spokane Medicare help guide
@@ -73,6 +73,9 @@ export default function OurTeamPage() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-4xl px-4 pb-8">
+        <BookingOption requested={false} />
+      </div>
       {/* Team grid */}
       <section className="py-14 px-4 bg-gray-50 border-t border-gray-100">
         <div className="max-w-6xl mx-auto">

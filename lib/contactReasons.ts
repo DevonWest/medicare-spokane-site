@@ -12,3 +12,12 @@ export function contactReason(value: FormDataEntryValue | null): string | undefi
     ? value
     : undefined;
 }
+
+export type InquiryType = "service" | "prospect" | "unspecified";
+
+// A requested comparison indicates shopping intent, not a verified new customer.
+export function inquiryTypeForReason(reason: string | undefined): InquiryType {
+  if (reason === CONTACT_REASONS[3]) return "service";
+  if (reason === CONTACT_REASONS[5] || !reason) return "unspecified";
+  return CONTACT_REASONS.some(option => option === reason) ? "prospect" : "unspecified";
+}

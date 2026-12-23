@@ -4,9 +4,11 @@ import { readRecordString } from "./runtimeValues";
 import { SITE_SOURCE } from "./leadConstants";
 import { cleanString, normalizeEmail } from "./leadValidation";
 import { siteConfig } from "./site";
+import type { InquiryType } from "./contactReasons";
 import type { UtmParams } from "./utm";
 
 export interface CrmLeadInput {
+  idempotencyKey?: string;
   fullName: string;
   email: string;
   phone: string;
@@ -14,6 +16,9 @@ export interface CrmLeadInput {
   message?: string;
   source: string;
   sourcePath?: string;
+  inquiryType?: InquiryType;
+  landingPath?: string;
+  searchAdClick?: boolean;
   articlePath?: ArticlePath;
   referrer?: string;
   utm?: UtmParams;
@@ -60,6 +65,7 @@ export function buildCrmFormSubmissionPayload(lead: CrmLeadInput): Record<string
 
   return stripUndefined({
     formSlug: CRM_PUBLIC_FORM_SLUG,
+    idempotencyKey: lead.idempotencyKey,
     source: SITE_SOURCE,
     sourceUrl: buildSourceUrl(lead.sourcePath),
     pageSource,
@@ -70,12 +76,25 @@ export function buildCrmFormSubmissionPayload(lead: CrmLeadInput): Record<string
     zip: cleanString(lead.zip),
     message: cleanString(lead.message),
     sourcePath: cleanString(lead.sourcePath),
-    metadata: lead.articlePath ? { articlePath: lead.articlePath } : undefined,
+    landingPage: lead.landingPath ? buildSourceUrl(lead.landingPath) : undefined,
+    searchAdClick: lead.searchAdClick === true ? true : undefined,
+    metadata: lead.articlePath || lead.inquiryType
+      ? { articlePath: lead.articlePath, inquiryType: lead.inquiryType }
+      : undefined,
     referrer: cleanString(lead.referrer),
-    utm: lead.utm,
+    utmSource: lead.utm?.source,
+    utmMedium: lead.utm?.medium,
+    utmCampaign: lead.utm?.campaign,
+    utmContent: lead.utm?.content,
     clientSubmittedAt: cleanString(lead.clientSubmittedAt),
     siteSource: SITE_SOURCE,
   });
+}
+
+export function hasCrmReceipt(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const receipt = value as Record<string, unknown>;
+  return receipt.success === true && Boolean(readRecordString(receipt, "submissionId")?.trim());
 }
 
 export function extractCrmContactId(value: unknown): string | undefined {

@@ -1,6 +1,7 @@
-import type {
-  KnowledgeCmsRecord,
-  KnowledgeCmsRecordKind,
+import {
+  hasPrivateArticleCopy,
+  type KnowledgeCmsRecord,
+  type KnowledgeCmsRecordKind,
 } from "./knowledgeCms";
 
 export const KNOWLEDGE_CMS_SEO_SCAN_SCHEMA_VERSION = 1 as const;
@@ -73,6 +74,7 @@ export interface KnowledgeCmsSeoPageObservation {
   description?: string;
   canonical?: string;
   robots?: string;
+  privateArticleCopy?: boolean;
   h1Count: number;
   internalLinkCount: number;
   errorCode?: "fetch_failed" | "invalid_content_type" | "response_too_large";
@@ -718,10 +720,17 @@ export function buildKnowledgeCmsRecordOpportunities(
 
     if (record.kind === "article") {
       const bodyWords = words(record.body);
-      const isPublishedPrivateControl =
-        record.status === "published" &&
-        record.discoverability.indexing === "blocked";
-      if (bodyWords < 350 && !isPublishedPrivateControl) {
+      if (record.status === "published" && hasPrivateArticleCopy(record)) {
+        addRecordOpportunity(opportunities, record, {
+          discriminator: "migration-copy",
+          kind: "record_quality",
+          priority: "high",
+          title: `Replace the private migration note for ${title}`,
+          reason: "The CMS body contains an internal note. The verified backup serves visitors until a real article is approved.",
+          recommendation: "Revise the article from the original guide, check the sources and submit it for editorial review.",
+          score: 1_250,
+        });
+      } else if (bodyWords < 350) {
         addRecordOpportunity(opportunities, record, {
           discriminator: "thin-article",
           kind: "record_quality",
@@ -853,6 +862,19 @@ export function buildKnowledgeCmsTechnicalOpportunities(
       continue;
     }
 
+    if (page.privateArticleCopy) {
+      opportunities.push(
+        technicalOpportunity({
+          discriminator: "private-article-copy",
+          priority: "critical",
+          title: `Restore public content at ${page.path}`,
+          reason: "The page serves an internal migration note to visitors.",
+          recommendation: "Restore the verified guide, replace the private note in the CMS and confirm the public page before requesting a fresh crawl.",
+          score: 2_100,
+          page: page.path,
+        }),
+      );
+    }
     if (!page.title) {
       opportunities.push(
         technicalOpportunity({

@@ -1,3 +1,5 @@
+import { containsMigrationNote } from "../lib/knowledgeCmsContentGuard.mjs";
+
 const productionOrigin = "https://www.medicareinspokane.com";
 const protectedStaticPaths = ["/", "/medicare-spokane", "/resources"];
 
@@ -103,8 +105,35 @@ for (const entryId of entryIds) {
   if (response.headers.get("x-knowledge-cms-cutover") !== "routed") {
     throw new Error(`${path} did not confirm CMS routing.`);
   }
-  if (!html.includes("data-knowledge-cms-article=") || !html.includes("data-knowledge-cms-revision=")) {
-    throw new Error(`${path} did not render the approved CMS article body.`);
+  if (containsMigrationNote(html)) throw new Error(`${path} exposed internal migration copy.`);
+  // Only the original verified plan-review guide may replace a known control record.
+  // A timeout, missing record or other unplanned fallback still blocks promotion.
+  const restoredReview = entryId === "annual-plan-review" &&
+    html.includes('data-knowledge-cms-fallback="annual-plan-review"');
+  if (restoredReview) {
+    for (const section of ["Why review your Medicare plan each year?", "What we review", "How the review works"]) {
+      if (!html.includes(section)) throw new Error(`${path} omitted the guide section "${section}".`);
+    }
+  } else {
+    if (!html.includes("data-knowledge-cms-article=") || !html.includes("data-knowledge-cms-revision=")) {
+      throw new Error(`${path} did not render the approved CMS article body.`);
+    }
+    const article = html.match(/<article\b[^>]*data-cms-content="article"[^>]*>([\s\S]*?)<\/article>/i)?.[1] ?? "";
+    const copy = article.split(/<section\b/i, 1)[0].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    if (!/<(?:p|li|td)\b/i.test(article) || copy.length < 120) {
+      throw new Error(`${path} has no substantive editorial copy before its reference list.`);
+    }
+  }
+  if ((html.match(/<h1\b/gi) ?? []).length !== 1) throw new Error(`${path} needs a single H1.`);
+  if (entryId === "annual-plan-review" && !/id="plan-review-form"[^>]*>[\s\S]*?<form\b/.test(html)) {
+    throw new Error(`${path} lost its direct review form link.`);
+  }
+  if (path.includes("health-insurance")) {
+    const form = html.match(/<form\b[^>]*>([\s\S]*?)<\/form>/i)?.[1] ?? "";
+    if (!form.includes("Request Health Insurance Help") || !form.includes("about health insurance options") ||
+        form.includes("about Medicare insurance options") || form.includes("Request My No-Cost Medicare Review")) {
+      throw new Error(`${path} must offer permission to discuss the requested health insurance coverage.`);
+    }
   }
   if (/noindex/i.test(response.headers.get("x-robots-tag") ?? "") || /name=["']robots["'][^>]*noindex/i.test(html)) {
     throw new Error(`${path} unexpectedly emitted a noindex directive.`);
@@ -122,7 +151,7 @@ for (const entryId of entryIds) {
     throw new Error(`${path} rendered ${formCount} form(s); expected ${expectedFormCount}.`);
   }
   internalLinks(html, baseUrl).forEach((link) => links.add(link));
-  console.log(`Verified CMS, canonical, indexing, schema, and forms for ${entryId} -> ${path}`);
+  console.log(`Verified ${restoredReview ? "restored plan review" : "CMS content"}, canonical, indexing, schema, and forms for ${entryId} -> ${path}`);
 }
 
 for (const path of protectedStaticPaths) {

@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { afterEach, test } from "node:test";
 import {
   resolveKnowledgeCmsApprovalDueAt,
+  validateKnowledgeCmsPublishReadiness,
   type KnowledgeCmsActor,
   type KnowledgeCmsArticle,
   type KnowledgeCmsRecord,
@@ -56,6 +57,8 @@ function governedArticleDrafts(): KnowledgeCmsArticle[] {
       assert.ok(payload);
       return {
         ...payload,
+        // An editor replaces the migration-only note before requesting review.
+        body: payload.summary,
         ownerId: DEVON.id,
         audit: {
           revision: 1,
@@ -168,6 +171,18 @@ test("the rollout preview recognizes one published proof record and queues the o
     publicCutoverAuthorized: false,
     bulkExecutionAvailable: false,
   });
+});
+
+test("a migration note cannot enter the queue or pass publication, even with added text", () => {
+  const drafts = governedArticleDrafts();
+  const original = buildKnowledgeCmsMigrationPreview({ asOf: NOW, rendererMode: "static" })
+    .candidates.find(({ target }) => target.id === drafts[0].id)?.target;
+  assert.ok(original?.kind === "article" && original.controlRecord);
+  drafts[0].body = original.controlRecord.target.payload.body + "\n\nMore copy.";
+  const preview = buildKnowledgeCmsArticleEditorialRolloutPreview(drafts, NOW);
+  assert.equal(preview.summary.blocked, 1);
+  assert.equal(preview.next, undefined);
+  assert.match(validateKnowledgeCmsPublishReadiness(publishRecord(drafts[0]), NOW).join(" "), /private migration note/);
 });
 
 test("a legitimate edited draft remains eligible for the deterministic queue", () => {

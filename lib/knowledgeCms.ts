@@ -1,3 +1,5 @@
+import { containsMigrationNote } from "./knowledgeCmsContentGuard.mjs";
+
 export const KNOWLEDGE_CMS_SCHEMA_VERSION = 1 as const;
 export const KNOWLEDGE_CMS_ARTICLE_REVISION_SNAPSHOT_SCHEMA_VERSION =
   1 as const;
@@ -1047,11 +1049,22 @@ export function resolveKnowledgeCmsApprovalDueAt(
   return reviewDueAt;
 }
 
+export function hasPrivateArticleCopy(article: KnowledgeCmsArticle): boolean {
+  return [
+    article.title, article.summary, article.body,
+    article.discoverability.pageTitle, article.discoverability.description,
+  ].some((text) => typeof text === "string" && containsMigrationNote(text));
+}
+
 export function validateKnowledgeCmsSubmissionReadiness(
   record: KnowledgeCmsRecord,
   asOf: string | Date = new Date(),
 ): string[] {
   const errors = validateKnowledgeCmsRecord(record);
+
+  if (record.kind === "article" && hasPrivateArticleCopy(record)) {
+    errors.push("Replace the private migration note with the complete public article before review or publication.");
+  }
 
   if (
     (record.kind === "article" || record.kind === "faq") &&

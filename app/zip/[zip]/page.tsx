@@ -1,3 +1,5 @@
+import BreadcrumbSchema from "@/components/BreadcrumbSchema";
+import { zipGuidance } from "@/lib/zipGuidance";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -53,14 +55,19 @@ export default async function ZipPage({ params }: Props) {
     notFound();
   }
 
+  const example = zipGuidance[zip];
   const nearbyZips = spokaneZipAreas.filter((z) => z.citySlug === area.citySlug && z.zip !== area.zip).slice(0, 6);
 
   return (
     <>
-      {/* Hero */}
+      <BreadcrumbSchema items={[
+        { name: "Home", path: "/" },
+        { name: area.city, path: getLocalMedicarePath(area.citySlug) },
+        { name: "ZIP " + area.zip, path: "/zip/" + area.zip },
+      ]} />
       <section className="bg-gradient-to-br from-blue-800 to-blue-600 text-white py-16 px-4">
         <div className="max-w-4xl mx-auto">
-          <nav className="text-blue-200 text-sm mb-4">
+          <nav aria-label="Breadcrumb" className="text-blue-200 text-sm mb-4">
             <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2">/</span>
             <Link href={getLocalMedicarePath(area.citySlug)} className="hover:text-white">
@@ -85,10 +92,20 @@ export default async function ZipPage({ params }: Props) {
           Medicare Options for {area.zip} Residents
         </h2>
         <p className="text-gray-700 leading-relaxed mb-6">
-          If you live in the {area.zip} zip code
-          {area.neighborhood ? ` (${area.neighborhood})` : ""} area of {area.city}, {area.state}, you have access to
-          several Medicare plan options. A local Medicare agent can help you compare all available plans at no cost.
+          Start with your permanent address in {area.zip} and confirm your county. Our licensed agents
+          can help compare the plans we represent at no cost. For all available options, use{" "}
+          <a className="font-semibold text-blue-800 underline" href="https://www.medicare.gov/plan-compare/">Medicare Plan Compare</a>.
         </p>
+        {example && (
+          <section className="mb-7 rounded-xl border-l-4 border-teal-600 bg-teal-50 p-5">
+            <h3 className="text-xl font-bold text-slate-950">{example[0]}</h3>
+            <p className="mt-3 text-lg leading-8 text-slate-800">{example[1]}</p>
+            <div className="mt-3 flex flex-wrap gap-x-6">
+              <Link href={example[2][0]} className="inline-flex min-h-11 items-center font-semibold text-blue-800 underline">{example[2][1]}</Link>
+              <Link href="/contact#contact-form" data-site-action="guide_request_click" className="inline-flex min-h-11 items-center font-semibold text-blue-800 underline">Ask about plans in {area.zip}</Link>
+            </div>
+          </section>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {medicareTopics.slice(0, 4).map((topic) => (

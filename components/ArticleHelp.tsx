@@ -1,3 +1,5 @@
+import BookingOption from "@/components/BookingOption";
+import MeetSpokaneAgents from "@/components/MeetSpokaneAgents";
 import Link from "next/link";
 import { siteConfig, telHref } from "@/lib/site";
 
@@ -23,7 +25,7 @@ const topics = {
     direction: "For Costco membership or an existing SCAN policy, contact those organizations directly. Our team provides independent insurance guidance.",
   },
   network: {
-    heading: "Reviewing Medicare coverage with your doctors in mind?",
+    heading: "Want to compare plans that include your doctors?",
     description: "Our local licensed agents can help you consider provider participation as part of a Medicare coverage review. New and existing clients are welcome; exact plan and provider details need confirmation.",
     direction: "For appointments, medical records or treatment questions, contact your care team. For a coverage decision under your current policy, contact your insurer. Existing agency clients can also ask us for insurance support.",
   },
@@ -44,7 +46,7 @@ export default function ArticleHelp({
   if (compact) {
     return (
       <aside aria-label="Local Medicare insurance help" data-article-help="compact" className="my-6 border-l-4 border-blue-600 bg-blue-50 p-4 text-base leading-7 text-slate-800">
-        <p><strong>{copy.heading}</strong>{" "}<Link href="/contact#contact-form" className="font-semibold text-blue-700 underline underline-offset-2">Ask our Spokane insurance team for help</Link>. No cost or obligation.</p>
+        <p><strong>{copy.heading}</strong>{" "}<Link href="/contact#contact-form" className="font-semibold text-blue-700 underline underline-offset-2">Ask a Spokane agent to review your options</Link>. No cost or obligation.</p>
       </aside>
     );
   }
@@ -55,7 +57,8 @@ export default function ArticleHelp({
       <h2 className="mt-3 text-2xl font-bold text-slate-950">{copy.heading}</h2>
       <p className="mt-3 text-base leading-7">{copy.description}</p>
       <p className="mt-2 text-base leading-7">Serving Spokane and surrounding Eastern Washington communities. No cost or obligation.</p>
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+      <MeetSpokaneAgents />
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Link href="/contact#contact-form" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-blue-700 px-5 py-3 text-base font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
           {action}
         </Link>
@@ -63,6 +66,7 @@ export default function ArticleHelp({
           Call our insurance team: {siteConfig.phone}
         </a>
       </div>
+      <BookingOption requested={false} />
       <p className="mt-4 text-sm leading-6 text-slate-700">{copy.direction}</p>
     </aside>
   );

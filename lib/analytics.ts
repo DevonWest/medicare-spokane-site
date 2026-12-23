@@ -6,6 +6,7 @@ import { LEAD_SOURCES, type LeadSource } from "./leadSources";
 import type { LeadSubmissionResult } from "./leadSubmissionClient";
 import { phoneDigits, siteConfig } from "./site";
 import { lastArticlePath } from "./articleAttribution";
+import { parseUtmParams, publicPath, referrerOrigin } from "./utm";
 
 declare global {
   interface Window {
@@ -24,23 +25,22 @@ export function isPublicAnalyticsPath(path: string): boolean {
 }
 
 /** Drop arbitrary query strings, fragments, and potential identifiers. */
-export function analyticsUrl(value: string, campaign = false): string {
-  try {
-    const url = new URL(value);
-    if (!/^https?:$/.test(url.protocol)) return "";
-    const clean = new URL(url.origin + url.pathname);
-    if (campaign) {
-      for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_id"]) {
-        const value = url.searchParams.get(key);
-        if (value && /^[a-z0-9_. -]{1,100}$/i.test(value) && !/\d{7,}/.test(value)) {
-          clean.searchParams.set(key, value);
-        }
-      }
-    }
-    return clean.href;
-  } catch {
-    return "";
-  }
+export function analyticsUrl(value: string, page = false): string {
+  const origin = referrerOrigin(value);
+  if (!origin) return "";
+  if (!page) return origin;
+  const path = publicPath(new URL(value).pathname);
+  return path ? new URL(path, origin).href : origin;
+}
+
+function campaignFields(): Record<string, string> {
+  const { source, medium, campaign, content } = parseUtmParams(window.location.search);
+  return {
+    ...(source && { campaign_source: source }),
+    ...(medium && { campaign_medium: medium }),
+    ...(campaign && { campaign_name: campaign }),
+    ...(content && { campaign_content: content }),
+  };
 }
 
 function enabled(): boolean {
@@ -66,6 +66,7 @@ export function initializeAnalytics(): boolean {
     });
     window.gtag("config", id, {
       send_page_view: false,
+      ...campaignFields(),
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
     });
@@ -115,6 +116,12 @@ export function trackContactClick(href: string): void {
   }
 }
 
+export function trackSiteAction(action: string | undefined): void {
+  if (action === "appointment_click" || action === "team_intro_click" || action === "guide_request_click") {
+    track(action);
+  }
+}
+
 export function trackArticleHelpClick(): void {
   track("article_help_click");
 }
@@ -125,6 +132,9 @@ export function trackFormStart(source: LeadSource): void {
 
 /** Only called after the server confirms the lead was saved. Never send form values. */
 export function trackLeadConversion(result: LeadSubmissionResult, meta: LeadConversionMeta): void {
-  if (result.kind !== "success" || result.data.duplicate || !LEAD_SOURCES.includes(meta.source)) return;
-  track("generate_lead", { lead_source: meta.source, had_message: meta.hadMessage ? "yes" : "no" });
+  if (result.kind !== "success" || !LEAD_SOURCES.includes(meta.source)) return;
+  const params = { lead_source: meta.source, had_message: meta.hadMessage ? "yes" : "no" };
+  if (!result.data.duplicate) track("generate_lead", params);
+  // A retry may deliver a previously saved request. No lead IDs leave the site.
+  if (result.data.crmSyncStatus === "synced") track("crm_lead_received", params);
 }

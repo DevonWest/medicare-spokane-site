@@ -1,3 +1,6 @@
+import SpokaneNextSteps from "@/components/SpokaneNextSteps";
+import PlanBudget from "@/components/PlanBudget";
+import BookingOption from "@/components/BookingOption";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -212,7 +215,7 @@ export default function LocalMedicarePage({
               Call {siteConfig.phone}
             </a>
             <Link
-              href="/contact"
+              href="#request-help-form"
               className="inline-flex items-center justify-center rounded-lg border border-blue-200 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-blue-700"
             >
               Request Medicare Help
@@ -224,7 +227,13 @@ export default function LocalMedicarePage({
         </div>
       </section>
 
-      {city.slug === "spokane" ? <SpokanePlanComparison /> : null}
+      {city.slug === "spokane" ? (
+        <>
+          <SpokaneNextSteps />
+          <SpokanePlanComparison />
+          <div className="mx-auto max-w-4xl px-4"><PlanBudget /></div>
+        </>
+      ) : null}
 
       <section className="bg-white px-4 py-14">
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1.4fr_0.9fr]">
@@ -234,6 +243,7 @@ export default function LocalMedicarePage({
             </h2>
             <p className="mb-4 text-lg leading-relaxed text-gray-700">{city.localIntro}</p>
             <p className="text-lg leading-relaxed text-gray-700">{city.serviceAreaContext}</p>
+            <BookingOption requested={false} />
             {["deer-park", "mead"].includes(city.slug) ? (
               <p className="mt-4 text-lg leading-relaxed text-gray-700">
                 Live farther north in Stevens County? Use our <Link href="/medicare-stevens-county" className="font-semibold text-blue-700 underline">Colville and Chewelah Medicare guide</Link> to compare coverage around your home address and travel to Spokane for care.
@@ -248,7 +258,9 @@ export default function LocalMedicarePage({
               </li>
               <li>
                 <span className="font-semibold text-gray-900">Common {zipLabel}:</span>{" "}
-                {zipCodes}
+                {city.slug === "airway-heights" ? zipCodes : city.zipCodes.map(zip => (
+                  <Link key={zip} href={"/zip/" + zip} prefetch={false} className="mr-3 inline-flex min-h-11 items-center font-semibold text-blue-800 underline">{zip}</Link>
+                ))}
               </li>
               <li>
                 <span className="font-semibold text-gray-900">Nearby communities:</span>{" "}
@@ -394,6 +406,7 @@ export default function LocalMedicarePage({
               </p>
             </div>
             <LeadForm
+              publicForm
               source={leadSource}
               heading={`Request Medicare Help in ${city.name}`}
               subheading={`Share your questions about Medicare coverage in ${city.name}, and our Spokane team will follow up.`}
@@ -419,7 +432,7 @@ export default function LocalMedicarePage({
               Call {siteConfig.phone}
             </a>
             <Link
-              href="/contact"
+              href="#request-help-form"
               className="inline-flex items-center justify-center rounded-lg border border-blue-200 px-8 py-3 text-lg font-semibold text-white transition-colors hover:bg-blue-800"
             >
               Request Medicare Help

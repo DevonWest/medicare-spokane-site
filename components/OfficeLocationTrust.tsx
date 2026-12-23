@@ -62,10 +62,10 @@ export default function OfficeLocationTrust() {
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/contact"
+                  href="/contact#contact-form"
                   className="inline-flex items-center justify-center rounded-lg bg-blue-700 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-blue-800"
                 >
-                  Schedule an In-Person Meeting
+                  Request an In-Person Meeting
                 </Link>
                 <a
                   href={telHref}

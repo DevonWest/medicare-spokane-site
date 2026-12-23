@@ -88,7 +88,7 @@ export default function HeaderMobileMenu({
             Call {phone}
           </a>
           <Link
-            href="/contact"
+            href="/contact#contact-form"
             className="flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-4 text-base font-semibold text-white transition-colors hover:bg-blue-800"
             onClick={() => setIsOpen(false)}
           >

@@ -8,6 +8,7 @@ import {
   type KnowledgeCmsSeoPageObservation,
   type KnowledgeCmsSeoSiteObservation,
 } from "./knowledgeCmsSeo";
+import { containsMigrationNote } from "./knowledgeCmsContentGuard.mjs";
 import { publicMonitoringPaths } from "./publicMonitoringPaths";
 import { env } from "./runtimeValues";
 
@@ -176,6 +177,7 @@ export function inspectKnowledgeCmsSeoHtml(
       : {}),
     ...(canonicalHref(html) ? { canonical: canonicalHref(html) } : {}),
     ...(metaContent(html, "robots") ? { robots: metaContent(html, "robots") } : {}),
+    ...(containsMigrationNote(html) ? { privateArticleCopy: true } : {}),
     h1Count: [...html.matchAll(/<h1\b[^>]*>/gi)].length,
     internalLinkCount: internalLinks.size,
   };

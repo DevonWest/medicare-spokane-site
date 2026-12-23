@@ -52,7 +52,7 @@ function makeLeadRequest(body: LeadPayload | Record<string, unknown>): Request {
   });
 }
 
-function createFakeFirestore(options: { addError?: Error } = {}) {
+function createFakeFirestore(options: { addError?: Error; matches?: Record<string, unknown>[] } = {}) {
   const updates: Array<Record<string, unknown>> = [];
   const addedDocs: Array<Record<string, unknown>> = [];
   const ref = {
@@ -66,11 +66,8 @@ function createFakeFirestore(options: { addError?: Error } = {}) {
     where() {
       return emptyQuery;
     },
-    limit() {
-      return emptyQuery;
-    },
     async get() {
-      return { docs: [] as Array<{ id: string; ref: typeof ref; data(): Record<string, unknown> }> };
+      return { docs: (options.matches ?? []).map(saved => ({ id: ref.id, ref, data: () => saved })) };
     },
   };
 
@@ -78,7 +75,12 @@ function createFakeFirestore(options: { addError?: Error } = {}) {
     where() {
       return emptyQuery;
     },
-    async add(doc: Record<string, unknown>) {
+    doc() { return ref; },
+  };
+  const transaction = {
+    get: emptyQuery.get,
+    update(_ref: typeof ref, data: Record<string, unknown>) { updates.push(data); },
+    create(_ref: typeof ref, doc: Record<string, unknown>) {
       if (options.addError) throw options.addError;
       addedDocs.push(doc);
       return ref;
@@ -87,6 +89,7 @@ function createFakeFirestore(options: { addError?: Error } = {}) {
 
   return {
     db: {
+      runTransaction: (run: (tx: typeof transaction) => unknown) => run(transaction),
       collection() {
         return collection;
       },
@@ -242,7 +245,7 @@ test("POST preserves only recognized articles on the saved lead and its CRM subm
     assert.equal(response.status, 200);
     assert.equal(store.addedDocs.length, 1);
     assert.equal(store.addedDocs[0].articlePath, expected);
-    assert.deepEqual(crmPayload?.metadata, expected ? { articlePath: expected } : undefined);
+    assert.deepEqual(crmPayload?.metadata, { ...(expected && { articlePath: expected }), inquiryType: "unspecified" });
     assert.equal(crmPayload?.sourcePath, "/contact");
   }
 });
@@ -307,4 +310,90 @@ test("POST returns 500 when Firestore save fails", async () => {
 
   assert.equal(response.status, 500);
   assert.equal((await response.json()).ok, false);
+});
+
+test("distinct household requests, changed messages and corrections are never swallowed as retries", async () => {
+  const { submitLeadWithDeps } = await loadLeadModules();
+  const { buildLeadFirestoreDocument } = await import("../lib/leadFirestore");
+  const original = makeLeadPayload();
+  for (const update of [
+    { fullName: "John Doe" }, { message: "Another request" }, { zip: "99203" },
+    { email: "other@example.com" }, { phone: "5095550123" }, { sourcePath: "/medicare-faq" },
+  ]) {
+    const store = createFakeFirestore({ matches: [buildLeadFirestoreDocument(original, Date.now())] });
+    const result = await submitLeadWithDeps({ ...original, ...update }, {
+      getFirestoreAdmin: () => store.db as never,
+      submitCrmLeadForm: async () => ({ ok: true }),
+    });
+    assert.equal(result.duplicate, undefined);
+    assert.equal(store.addedDocs.length, 1);
+  }
+});
+
+test("a matching retry uses original attribution, even after another family member's request", async () => {
+  const { submitLeadWithDeps } = await loadLeadModules();
+  const { buildLeadFirestoreDocument } = await import("../lib/leadFirestore");
+  const original = { ...makeLeadPayload(), landingPath: "/medicare-part-d" };
+  for (const crmSyncStatus of ["failed", "synced", "pending"]) {
+    const store = createFakeFirestore({ matches: [
+      buildLeadFirestoreDocument({ ...original, fullName: "Other Person" }, Date.now()),
+      { ...buildLeadFirestoreDocument(original, Date.now()), crmSyncStatus },
+    ] });
+    let called = 0;
+    const result = await submitLeadWithDeps({ ...original, landingPath: "/contact" }, {
+      getFirestoreAdmin: () => store.db as never,
+      submitCrmLeadForm: async input => {
+        called++;
+        assert.equal(input.landingPath, original.landingPath);
+        assert.equal(input.idempotencyKey, "spokane-lead_123");
+        return { ok: true };
+      },
+    });
+    assert.equal(result.duplicate, true);
+    assert.equal(result.crmSyncStatus, crmSyncStatus === "failed" ? "synced" : undefined);
+    assert.equal(called, crmSyncStatus === "failed" ? 1 : 0);
+    assert.equal(store.addedDocs.length, 0);
+  }
+});
+
+test("route passes safe first touch, article and intent to CRM without untrusted campaign data", async () => {
+  const { handleLeadPost } = await loadLeadModules();
+  const { buildCrmFormSubmissionPayload } = await import("../lib/crmPayload");
+  let sent: Record<string, unknown> | undefined;
+  const response = await handleLeadPost(makeLeadRequest({
+    ...makeLeadPayload(), landingPath: "/resources", articlePath: "/medicare-supplements",
+    referrer: "https://google.com/private?q=private", inquiryType: "service", searchAdClick: true,
+    utm: { source: "google", medium: "cpc", campaign: "spokane-aep-2027", content: "private", term: "private" },
+  }), { submitLead: async lead => {
+    sent = buildCrmFormSubmissionPayload(lead);
+    return { ok: true };
+  } });
+  assert.equal(response.status, 200);
+  assert.equal(sent?.sourcePath, "/contact");
+  assert.equal(sent?.landingPage, "https://www.medicareinspokane.com/resources");
+  assert.equal(sent?.referrer, "https://google.com/");
+  assert.equal(sent?.searchAdClick, true);
+  assert.equal(sent?.utmSource, "google");
+  assert.equal(sent?.utmMedium, "cpc");
+  assert.equal(sent?.utmCampaign, "spokane-aep-2027");
+  assert.deepEqual(sent?.metadata, { articlePath: "/medicare-supplements", inquiryType: "service" });
+  assert.equal(JSON.stringify(sent).includes("private"), false);
+});
+
+test("legacy and new CMS forms remain submittable without exposing unrecognized paths", async () => {
+  const { handleLeadPost } = await loadLeadModules();
+  let sent: LeadPayload | undefined;
+  const response = await handleLeadPost(makeLeadRequest({
+    ...makeLeadPayload(), sourcePath: "/unexpected?email=private", landingPath: "/private",
+    referrer: "https://example.com/private", utm: { term: "private", campaign: "gbp_hio" },
+  }), { submitLead: async lead => {
+    sent = lead;
+    return { ok: true };
+  } });
+  assert.equal(response.status, 200);
+  assert.equal(sent?.sourcePath, "/unknown");
+  assert.equal(sent?.landingPath, undefined);
+  assert.equal(sent?.inquiryType, "unspecified");
+  assert.deepEqual(sent?.utm, { campaign: "gbp_hio" });
+  assert.equal(JSON.stringify(sent).includes("private"), false);
 });

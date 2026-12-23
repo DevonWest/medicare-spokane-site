@@ -496,6 +496,19 @@ test("steady-state routing serves the current revision artifact without an expir
   assert.equal(candidate.outcome, "cms_candidate");
   assert.equal(approvalReads, 0);
 
+  const migrationNote = await publicRenderer.loadKnowledgeCmsPublicRoute({
+    entryId,
+    now: NOW,
+    provider: {
+      ...provider,
+      getArticle: async () => ({ ...record, body: "# Heading\n\nPrivate migration control record." }),
+    },
+    environment,
+  });
+  assert.equal(migrationNote.outcome, "static_fallback");
+  assert.equal(migrationNote.outcome === "static_fallback" && migrationNote.reason, "private_article_copy");
+  assert.equal("article" in migrationNote, false);
+
   const invalidProof = routing.resolveKnowledgeCmsPublicRouting({
     ...environment,
     approvalReceipt: "f".repeat(64),

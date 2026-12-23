@@ -16,7 +16,7 @@ import { buildLeadRequestPayload, type LeadFormFields } from "@/lib/leadPayload"
 import { submitLeadRequest } from "@/lib/leadSubmissionClient";
 import { validateLead, validateLeadRequest } from "@/lib/leadValidation";
 import { siteConfig, telHref } from "@/lib/site";
-import { captureUtmFromLocation } from "@/lib/utm";
+import { captureFirstTouch } from "@/lib/utm";
 
 type Status = "idle" | "submitting" | "success" | "error";
 type FieldName =
@@ -50,10 +50,6 @@ export default function AepReviewLeadForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const formStarted = useRef(false);
   const successRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    captureUtmFromLocation();
-  }, []);
 
   useEffect(() => {
     if (status !== "success") return;
@@ -113,14 +109,12 @@ export default function AepReviewLeadForm() {
       ...fieldsForValidation,
       message: buildAepLeadMessage({ helpType, contactPreference, bestTime }),
     };
-    const utm = captureUtmFromLocation();
     const requestPayload = buildLeadRequestPayload({
       fields,
       source,
       articlePath: lastArticlePath(),
       sourcePath: typeof window !== "undefined" ? window.location.pathname : "/spokane-aep-review",
-      referrer: typeof document !== "undefined" ? document.referrer || undefined : undefined,
-      utm: Object.keys(utm).length ? utm : undefined,
+      ...captureFirstTouch(),
       clientSubmittedAt: new Date().toISOString(),
     });
     const requestValidation = validateLeadRequest(requestPayload);

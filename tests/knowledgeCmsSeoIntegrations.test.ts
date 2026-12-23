@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
 import type { KnowledgeCmsArticle } from "../lib/knowledgeCms";
+import { knowledgeCmsRouteParityManifest } from "../lib/knowledgeCmsRouteParity";
+import { buildKnowledgeCmsTechnicalOpportunities } from "../lib/knowledgeCmsSeo";
 import { publicMonitoringPaths } from "../lib/publicMonitoringPaths";
 
 const require = createRequire(import.meta.url);
@@ -190,6 +192,9 @@ test("the default monitoring registry is accepted and every watched URL is inspe
   });
   assert.equal(snapshot.urlInspectionStatus, "available");
   assert.ok(inspectedUrls.length > 0);
+  for (const { path } of knowledgeCmsRouteParityManifest) {
+    assert.ok(inspectedUrls.includes(`https://www.medicareinspokane.com${path}`), path);
+  }
   assert.deepEqual(new Set(inspectedUrls), new Set(publicMonitoringPaths.map(
     (path) => `https://www.medicareinspokane.com${path}`,
   )));
@@ -609,4 +614,19 @@ test("SEO scan orchestrates CMS, crawl, and Search Console evidence into one sav
     if (previousGate === undefined) delete process.env.KNOWLEDGE_CMS_SEO_ENABLED;
     else process.env.KNOWLEDGE_CMS_SEO_ENABLED = previousGate;
   }
+});
+
+
+test("a successful HTTP status does not hide a public migration note", async () => {
+  mockServerOnlyModule();
+  const { inspectKnowledgeCmsSeoHtml } = await import("../lib/knowledgeCmsSeoCrawler");
+  const page = inspectKnowledgeCmsSeoHtml(
+    "/medicare-plan-review-spokane", 200,
+    "<h1>Annual review</h1><p>Private <strong>migration</strong> control record.</p>",
+    "https://www.medicareinspokane.com",
+  );
+  const issues = buildKnowledgeCmsTechnicalOpportunities(
+    [page], { healthOk: true, sitemapOk: true, robotsOk: true },
+  );
+  assert.ok(issues.some(({ priority, reason }) => priority === "critical" && /migration note/.test(reason)));
 });

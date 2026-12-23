@@ -251,6 +251,32 @@ test("CMS-native artifacts round-trip every immutable route without legacy page 
   }
 });
 
+test("the public fallback preserves the original plan-review guide and applies live form choices", async () => {
+  const { getKnowledgeCmsNativeRepresentationControl } = await loadNativeRepresentation();
+  const { renderKnowledgeCmsNativeRepresentationBody } = await loadNativeRenderer();
+  const render = (entryId: string) => {
+    const control = getKnowledgeCmsNativeRepresentationControl(entryId);
+    assert.ok(control);
+    return renderToStaticMarkup(createElement(Fragment, null, renderKnowledgeCmsNativeRepresentationBody(
+      control.target.body, entryId, { beforeForm: createElement("aside", null, "Decision guide") },
+    )));
+  };
+  const review = render("annual-plan-review");
+  assert.match(review, /Why review your Medicare plan each year\?/);
+  assert.match(review, /What we review/);
+  assert.match(review, /How the review works/);
+  assert.match(review, /Decision guide[\s\S]*?id="plan-review-form"[\s\S]*?<form\b/);
+  assert.equal((review.match(/id="plan-review-form"/g) ?? []).length, 1);
+  assert.equal((review.match(/<form\b/g) ?? []).length, 1);
+  assert.doesNotMatch(review, /Private migration|parity manifest/i);
+  for (const { entryId, path } of knowledgeCmsRouteParityManifest) {
+    if (!path.includes("health-insurance")) continue;
+    const form = render(entryId).match(/<form\b[^>]*>([\s\S]*?)<\/form>/)?.[1] ?? "";
+    assert.match(form, /about health insurance options/);
+    assert.doesNotMatch(form, /about Medicare insurance options|No-Cost Medicare Review/);
+  }
+});
+
 test("a governed article and immutable artifact produce exact private shadow evidence", async () => {
   const { buildKnowledgeCmsShadowPreview } = await loadShadowRenderer();
   const record = articleRecord();

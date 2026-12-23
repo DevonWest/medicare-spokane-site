@@ -1,6 +1,6 @@
 import "server-only";
 
-import { buildCrmFormSubmissionPayload, extractCrmContactId, joinCrmUrl, type CrmLeadInput } from "./crmPayload";
+import { buildCrmFormSubmissionPayload, extractCrmContactId, hasCrmReceipt, joinCrmUrl, type CrmLeadInput } from "./crmPayload";
 import { CRM_PUBLIC_FORM_SUBMISSION_PATH } from "./crmPaths";
 import { env, readRecordString } from "./runtimeValues";
 const CRM_TIMEOUT_MS = 10_000;
@@ -96,6 +96,11 @@ export async function submitCrmLeadForm(lead: CrmLeadInput): Promise<CrmSubmissi
   const responseBody = tryParseJson(responseText);
 
   if (response.ok) {
+    // The public form endpoint returns an explicit submission receipt. A 200
+    // redirect to an error or login page must not count as a CRM delivery.
+    if (!hasCrmReceipt(responseBody)) {
+      return { ok: false, path, status: response.status, error: "Missing CRM submission receipt." };
+    }
     return {
       ok: true,
       path,
