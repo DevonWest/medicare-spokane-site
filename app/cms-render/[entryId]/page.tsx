@@ -51,17 +51,19 @@ export async function generateMetadata({
   const result = await getPublicArticle(entryId);
   const article = result.outcome === "cms_candidate" ? result.article : undefined;
   const metadata = control.target.metadata;
+  const title = article?.discoverability.pageTitle;
+  const description = article?.discoverability.description;
   const canonicalUrl = article?.discoverability.canonicalPath
     ? new URL(article.discoverability.canonicalPath, metadata.canonicalUrl).toString()
     : metadata.canonicalUrl;
   return {
-    title: article ? guideSnippet(entryId, article.discoverability.pageTitle) : metadata.pageTitle,
-    description: article ? guideSnippet(entryId, article.discoverability.description) : metadata.description,
+    title: title ? guideSnippet(entryId, title) : metadata.pageTitle,
+    description: description ? guideSnippet(entryId, description) : metadata.description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: article ? guideSnippet(entryId, article.discoverability.pageTitle) : metadata.openGraphTitle,
+      title: title ? guideSnippet(entryId, title) : metadata.openGraphTitle,
       description:
-        article ? guideSnippet(entryId, article.discoverability.description) : metadata.openGraphDescription,
+        description ? guideSnippet(entryId, description) : metadata.openGraphDescription,
       url: canonicalUrl,
     },
   };
