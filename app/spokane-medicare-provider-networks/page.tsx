@@ -1,3 +1,4 @@
+import SpokaneVideo from "@/components/SpokaneVideo";
 import ArticleHelp from "@/components/ArticleHelp";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -11,7 +12,9 @@ import ProviderNetworkDirectory from "@/components/ProviderNetworkDirectory";
 import UhcProvidenceUpdate from "@/components/UhcProvidenceUpdate";
 import {
   PROVIDER_NETWORK_CHECKED_AT,
-  evergreenPlanSource,
+  providerNetworkLastModified,
+  inlandImagingPlanSummary,
+  inlandImagingScanAnswer,
   PROVIDER_NETWORK_CHECKED_LABEL,
   PROVIDER_NETWORK_GUIDE_PATH,
   providerNetworkSources,
@@ -43,7 +46,7 @@ const collectionSchema = {
   name: "Spokane Medicare Advantage Provider Network Guide",
   description:
     "A locally maintained guide to Medicare Advantage carrier participation at major Spokane and Inland Northwest health systems.",
-  dateModified: evergreenPlanSource.checkedAt,
+  dateModified: providerNetworkLastModified,
   isPartOf: {
     "@type": "WebSite",
     "@id": `${siteConfig.url}#website`,
@@ -94,8 +97,7 @@ const faqs: FAQItem[] = [
   },
   {
     question: "Which Medicare plans does Inland Imaging accept in Spokane?",
-    answer:
-      "Inland Imaging lists Premera, Kaiser, Aetna, UnitedHealthcare, PacificSource, Asuris/Regence, and Health Net Medicare Advantage. It also lists Humana Medicare, CHPW Medicare, Molina Medicare/Special Needs, and participating Traditional Medicare. Amerigroup Medicare Advantage is marked pending, and exact product, location, service, and billing-entity participation should be confirmed.",
+    answer: inlandImagingPlanSummary,
   },
   {
     question: "Is accepting an insurance card the same as being in network?",
@@ -135,7 +137,7 @@ export default function SpokaneMedicareProviderNetworksPage() {
 
       <PageHero
         title="Spokane Medicare Advantage Provider Networks"
-        subtitle="Check Providence’s 2027 plan listings alongside 2026 network information for MultiCare, Rockwood Clinic, Inland Imaging, CHAS Health and Kootenai Health."
+        subtitle="Check 2027 Providence and MultiCare Evergreen information alongside dated listings for Rockwood, Inland Imaging, CHAS Health and Kootenai Health."
         crumbs={[
           { href: "/", label: "Home" },
           { href: "/resources", label: "Resources" },
@@ -256,9 +258,7 @@ export default function SpokaneMedicareProviderNetworksPage() {
                   The imaging location and radiologist may have separate contracts
                 </h3>
                 <p className="mt-4 leading-relaxed text-gray-700">
-                  Inland Imaging lists several Medicare Advantage products and participating
-                  Traditional Medicare. Amerigroup Medicare Advantage is marked pending, and some
-                  carrier listings need product-level confirmation.
+                  {inlandImagingScanAnswer}
                 </p>
                 <Link
                   href="/inland-imaging-medicare-plans-spokane"
@@ -318,10 +318,12 @@ export default function SpokaneMedicareProviderNetworksPage() {
               contracts. We will add them only when reliable provider-level evidence is available.
             </p>
             <p className="mt-4 text-lg leading-relaxed text-gray-700">
-              Providence entries reflect its 2027 Eastern Washington list. Other health systems’ entries are dated 2026 references. Check the source date and coverage year before using a listing.
+              Providence’s Eastern Washington list and MultiCare Evergreen entries include 2027 information. A source review date tells you when we checked it. Always verify the coverage year and exact plan for your visit.
             </p>
           </div>
         </section>
+
+        <div className="mx-auto max-w-3xl px-4"><SpokaneVideo topic="provider" /></div>
 
         <FAQ heading="Spokane Medicare Provider Network Questions" items={faqs} />
 

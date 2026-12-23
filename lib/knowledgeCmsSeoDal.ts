@@ -50,6 +50,7 @@ import {
   type KnowledgeCmsSearchConsoleSnapshot,
   type KnowledgeCmsSearchConsoleStatus,
 } from "./knowledgeCmsSearchConsole";
+import { checkSpokaneSources, spokaneReviewDates } from "./spokaneSourceReviews";
 import { publicMonitoringPaths } from "./publicMonitoringPaths";
 
 const RECORD_KINDS: KnowledgeCmsRecordKind[] = ["article", "topic", "faq"];
@@ -105,6 +106,7 @@ export interface KnowledgeCmsSeoDalDependencies {
   now?: () => Date;
   repository?: Pick<KnowledgeCmsRepository, "list">;
   searchConsole?: () => Promise<KnowledgeCmsSearchConsoleSnapshot>;
+  sourceFetcher?: typeof fetch;
   store?: KnowledgeCmsSeoScanStore;
 }
 
@@ -269,9 +271,10 @@ export async function runKnowledgeCmsSeoScan(
   const repository = dependencies.repository ?? createKnowledgeCmsRepository();
   const store = dependencies.store ?? new FirestoreKnowledgeCmsSeoScanStore();
   const records = await listAllRecords(repository);
-  const [crawl, searchConsole] = await Promise.all([
+  const [crawl, searchConsole, sourceAlerts] = await Promise.all([
     (dependencies.crawl ?? crawlKnowledgeCmsSite)(records),
     (dependencies.searchConsole ?? loadKnowledgeCmsSearchConsoleSnapshot)(),
+    checkSpokaneSources(dependencies.sourceFetcher),
   ]);
 
   const comparisons = compareKnowledgeCmsSearchMetrics(
@@ -306,6 +309,8 @@ export async function runKnowledgeCmsSeoScan(
     }),
     ...buildKnowledgeCmsUrlInspectionOpportunities(urlInspections),
     ...buildKnowledgeCmsRecordOpportunities(records, started),
+    ...spokaneReviewDates(started),
+    ...sourceAlerts,
     ...buildKnowledgeCmsSearchOpportunities(pageComparisons, {
       evidenceThrough: searchConsole.currentPeriod?.endDate,
     }),

@@ -1,3 +1,5 @@
+import SpokaneGuideUpdate from "@/components/SpokaneGuideUpdate";
+import { guideSnippet } from "@/lib/guideYear";
 import { cache } from "react";
 import SpokaneDecisionGuide from "@/components/SpokaneDecisionGuide";
 import type { Metadata } from "next";
@@ -53,13 +55,13 @@ export async function generateMetadata({
     ? new URL(article.discoverability.canonicalPath, metadata.canonicalUrl).toString()
     : metadata.canonicalUrl;
   return {
-    title: article?.discoverability.pageTitle ?? metadata.pageTitle,
-    description: article?.discoverability.description ?? metadata.description,
+    title: article ? guideSnippet(entryId, article.discoverability.pageTitle) : metadata.pageTitle,
+    description: article ? guideSnippet(entryId, article.discoverability.description) : metadata.description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: article?.discoverability.pageTitle ?? metadata.openGraphTitle,
+      title: article ? guideSnippet(entryId, article.discoverability.pageTitle) : metadata.openGraphTitle,
       description:
-        article?.discoverability.description ?? metadata.openGraphDescription,
+        article ? guideSnippet(entryId, article.discoverability.description) : metadata.openGraphDescription,
       url: canonicalUrl,
     },
   };
@@ -118,7 +120,7 @@ export default async function KnowledgeCmsPublicRoute({ params }: PageProps) {
           ) : null}
           <div data-knowledge-cms-fallback={result.reason === "private_article_copy" ? entryId : undefined}>
             {renderKnowledgeCmsNativeRepresentationBody(control.target.body, entryId, {
-              beforeForm: <SpokaneDecisionGuide path={expectedPath} />,
+              beforeForm: <><SpokaneGuideUpdate path={expectedPath} /><SpokaneDecisionGuide path={expectedPath} /></>,
             })}
           </div>
           {expectedPath === "/medicare-supplements" ? <SpokaneMedigapCosts /> : null}

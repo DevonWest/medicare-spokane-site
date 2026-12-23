@@ -15,6 +15,8 @@ const marketUpdate = getMarketUpdateByPath(pagePath) ?? (() => {
 
 const cmsAlertUrl =
   "https://www.cms.gov/newsroom/news-alert/cms-announces-resources-flexibilities-assist-public-health-emergency-state-washington";
+const cmsWildfireArchiveUrl =
+  "https://www.cms.gov/about-cms/what-we-do/emergency-response/past-emergencies/wildfires";
 const cmsEmergencyUrl =
   "https://www.cms.gov/about-cms/what-we-do/emergency-response/current-emergencies";
 const medicareDisasterUrl =
@@ -24,8 +26,7 @@ const medicareSpecialEnrollmentUrl =
 
 export const metadata: Metadata = {
   title: "Spokane Wildfire Medicare Help & Special Enrollment",
-  description:
-    "Spokane wildfire Medicare help for prescriptions, damaged equipment, dialysis and possible Special Enrollment Periods during Washington's emergency.",
+  description: marketUpdate.summary,
   keywords: [
     "Spokane wildfire Medicare help",
     "Washington wildfire Medicare special enrollment",
@@ -35,35 +36,34 @@ export const metadata: Metadata = {
   alternates: { canonical: pageUrl },
   openGraph: {
     title: marketUpdate.title,
-    description:
-      "Official Medicare protections are active for Washington wildfires affecting Spokane County. See the help available and the limits on disaster enrollment rights.",
+    description: marketUpdate.summary,
     url: pageUrl,
     type: "article",
     publishedTime: `${marketUpdate.publishedDate}T10:00:00-07:00`,
-    modifiedTime: `${marketUpdate.modifiedDate}T10:00:00-07:00`,
+    modifiedTime: marketUpdate.modifiedDate,
   },
 };
 
 const faqItems = [
   {
-    question: "Does the Spokane wildfire let me change Medicare plans?",
+    question: "Can I change Medicare plans if the 2026 wildfire kept me from enrolling?",
     answer:
-      "Not automatically. Medicare says a disaster or emergency Special Enrollment Period may be available if the declared emergency prevented you from using another valid enrollment period. Call 1-800-MEDICARE to ask whether your circumstances qualify.",
+      "Call 1-800-MEDICARE to check your eligibility and deadline. Explain where you lived, which enrollment period you missed and how the wildfire kept you from using it. A disaster declaration alone does not give everyone a chance to change plans.",
   },
   {
-    question: "Can I refill a Medicare Part D prescription during the wildfire emergency?",
+    question: "Who can help if I lost prescription drugs in a wildfire?",
     answer:
-      "CMS says Part D plans must make sure displaced beneficiaries can get covered drugs at out-of-network pharmacies when normal access is disrupted. Plans are also expected to remove refill-too-soon edits when medication was lost because of the emergency. Contact your plan or 1-800-MEDICARE for help.",
+      "Call the number on your drug plan card. Ask where you can fill the prescription, whether you can get an early refill and how much you will owe. Keep receipts for any expenses you paid yourself.",
   },
   {
     question: "Will Medicare replace equipment damaged by a wildfire?",
     answer:
-      "Medicare beneficiaries may get replacements for covered durable medical equipment, prosthetics, orthotics and supplies that were lost or damaged in the emergency. Call 1-800-MEDICARE for assistance with the replacement process.",
+      "If Original Medicare paid for the equipment, call 1-800-MEDICARE to ask about replacing it. If you have Medicare Advantage, ask your plan about replacement requirements and which suppliers you can use.",
   },
   {
     question: "Where can Spokane dialysis patients get emergency help?",
     answer:
-      "CMS says ESRD Network 16 is helping dialysis patients and facilities in Spokane County. Its emergency hotline is 1-800-232-3773. People facing an immediate medical emergency should call 911.",
+      "Call your dialysis center or ESRD Network 16 at 1-800-232-3773 for help finding treatment. Call 911 in a medical emergency.",
   },
 ] as const;
 
@@ -72,8 +72,7 @@ const articleSchema = {
   "@type": "NewsArticle",
   "@id": `${pageUrl}#article`,
   headline: marketUpdate.title,
-  description:
-    "Spokane-focused guidance on Medicare prescription access, equipment replacement, dialysis support and possible Special Enrollment Periods during Washington's wildfire emergency.",
+  description: marketUpdate.summary,
   datePublished: marketUpdate.publishedDate,
   dateModified: marketUpdate.modifiedDate,
   mainEntityOfPage: pageUrl,
@@ -113,6 +112,7 @@ const articleSchema = {
   ],
   citation: [
     cmsAlertUrl,
+    cmsWildfireArchiveUrl,
     cmsEmergencyUrl,
     medicareDisasterUrl,
     medicareSpecialEnrollmentUrl,
@@ -158,7 +158,7 @@ export default function SpokaneWildfireMedicareHelpPage() {
 
       <PageHero
         title="Spokane Wildfire Medicare Help: Prescriptions, Equipment, Dialysis and Enrollment Rights"
-        subtitle="Official Medicare protections are active during Washington's wildfire emergency. Here is what Spokane County residents can use now—and when a disaster Special Enrollment Period may apply."
+        subtitle={marketUpdate.summary}
         crumbs={[
           { href: "/", label: "Home" },
           { href: "/resources", label: "Resources" },
@@ -175,25 +175,27 @@ export default function SpokaneWildfireMedicareHelpPage() {
               <time dateTime={marketUpdate.modifiedDate}>{marketUpdate.modifiedLabel}</time>
             </p>
 
-            <div className="mt-7 rounded-2xl border-2 border-red-300 bg-red-50 p-6 text-red-950">
-              <p className="text-sm font-semibold uppercase tracking-wider text-red-800">
-                Spokane County status: federal protections active
-              </p>
-              <p className="mt-3 text-xl font-bold">
-                Medicare emergency assistance applies to Washington wildfires affecting areas near
-                Spokane County.
+            <div className="mt-7 rounded-2xl border border-blue-200 bg-blue-50 p-6 text-blue-950">
+              <h2 className="text-xl font-bold">What the August 2026 declaration covered</h2>
+              <p className="mt-3 leading-relaxed">
+                Federal officials declared a public health emergency on August 7, effective
+                August 1, 2026. The announcement included the Fairview, Autumn Lane and Old Trails
+                fires near Spokane County. The Centers for Medicare &amp; Medicaid Services (CMS) now
+                lists the Washington wildfires among its{" "}
+                <a href={cmsWildfireArchiveUrl} className="font-semibold text-blue-700 underline">
+                  past emergencies
+                </a>.
               </p>
               <p className="mt-3 leading-relaxed">
-                CMS says wildfire emergency conditions began August 1, 2026, and are continuing.
-                The federal public health emergency was declared August 7 and made effective back
-                to August 1. The affected fires named by CMS include Fairview, Autumn Lane and Old
-                Trails near Spokane County.
+                Call your plan before relying on a temporary exception. If the fire kept you
+                from meeting an enrollment deadline, ask Medicare to check your dates. The
+                emergency’s status alone cannot tell you whether you still qualify.
               </p>
             </div>
 
             <div className="mt-10 max-w-3xl space-y-5 text-lg leading-relaxed text-gray-700">
               <h2 className="text-3xl font-bold text-gray-900">
-                What Medicare help is available during the Spokane wildfire emergency?
+                Who can help with Medicare after a wildfire?
               </h2>
               <p>
                 Medicare and CMS have emergency rules intended to keep care available when people
@@ -215,7 +217,7 @@ export default function SpokaneWildfireMedicareHelpPage() {
 
         <section className="border-y border-slate-100 bg-slate-50 px-4 py-14">
           <div className="mx-auto max-w-6xl">
-            <h2 className="text-3xl font-bold text-gray-900">Four Medicare protections to know</h2>
+            <h2 className="text-3xl font-bold text-gray-900">Where to start if a wildfire interrupted your care</h2>
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
               <article className="rounded-2xl border border-blue-200 bg-white p-7">
                 <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
@@ -225,10 +227,10 @@ export default function SpokaneWildfireMedicareHelpPage() {
                   Part D access when your usual pharmacy is unavailable
                 </h3>
                 <p className="mt-4 leading-relaxed text-gray-700">
-                  CMS says Part D plans must make sure displaced beneficiaries can obtain covered
-                  drugs at out-of-network pharmacies when normal access is disrupted. Plans are
-                  expected to remove refill-too-soon limits when medication was lost because of the
-                  emergency. Call your Part D plan first, or 1-800-MEDICARE if you need help.
+                  During the emergency, CMS told Part D plans to help displaced members get
+                  covered drugs when they could not reach a network pharmacy. It also addressed
+                  refill-too-soon limits for lost medication. For a refill today, call your
+                  drug plan to find a pharmacy and check what you will pay.
                 </p>
               </article>
 
@@ -240,10 +242,9 @@ export default function SpokaneWildfireMedicareHelpPage() {
                   Replacement of lost or damaged Medicare equipment
                 </h3>
                 <p className="mt-4 leading-relaxed text-gray-700">
-                  Medicare beneficiaries may get replacements for covered durable medical
-                  equipment, prosthetics, orthotics and supplies lost or damaged in the emergency.
-                  That can include items Medicare originally paid for. Call 1-800-MEDICARE for help
-                  with the replacement process.
+                  If you lost a walker, wheelchair or other equipment that Original Medicare
+                  paid for, call 1-800-MEDICARE to ask about replacement. If you have Medicare
+                  Advantage, contact your plan before ordering equipment.
                 </p>
               </article>
 
@@ -252,15 +253,14 @@ export default function SpokaneWildfireMedicareHelpPage() {
                   Dialysis
                 </p>
                 <h3 className="mt-2 text-2xl font-bold text-gray-900">
-                  ESRD Network 16 is assisting Spokane County
+                  Finding a dialysis center in Spokane County
                 </h3>
                 <p className="mt-4 leading-relaxed text-gray-700">
-                  CMS says ESRD Network 16 is helping dialysis patients and facilities in Spokane
-                  County. Call the network&apos;s emergency hotline at{" "}
+                  If your usual center is unavailable, ask your care team for another location.
+                  CMS lists the ESRD Network 16 hotline for Washington at{" "}
                   <a href="tel:+18002323773" className="font-semibold text-blue-700 hover:underline">
                     1-800-232-3773
-                  </a>{" "}
-                  if treatment access has been disrupted.
+                  </a>.
                 </p>
               </article>
 
@@ -274,8 +274,7 @@ export default function SpokaneWildfireMedicareHelpPage() {
                 <p className="mt-4 leading-relaxed text-gray-700">
                   If the declared emergency prevented you from using another valid Medicare
                   enrollment period, you may qualify for a disaster or emergency Special Enrollment
-                  Period. This is not automatic for every Spokane-area resident and is not a general
-                  open-enrollment window.
+                  Period. Ask Medicare which declaration and deadline apply to you.
                 </p>
               </article>
             </div>
@@ -298,8 +297,8 @@ export default function SpokaneWildfireMedicareHelpPage() {
               <p className="mt-4 text-lg leading-relaxed text-gray-700">
                 Do not assume the wildfire creates a new plan-change right by itself. Call
                 1-800-MEDICARE and explain which enrollment period you missed, how the emergency
-                prevented you from using it and the dates involved. Because the emergency is still
-                active, this page does not list a fixed deadline.
+                prevented you from using it and the dates involved. Ask whether there is still
+                time to make the change and when coverage would start.
               </p>
             </div>
 
@@ -386,6 +385,12 @@ export default function SpokaneWildfireMedicareHelpPage() {
                   dialysis assistance.
                 </li>
                 <li>
+                  <a href={cmsWildfireArchiveUrl} className="font-semibold text-blue-700 hover:underline">
+                    CMS archive of wildfire emergencies
+                  </a>{" "}
+                  for the August 2026 Washington declaration.
+                </li>
+                <li>
                   <a
                     href={cmsEmergencyUrl}
                     target="_blank"
@@ -394,7 +399,7 @@ export default function SpokaneWildfireMedicareHelpPage() {
                   >
                     CMS current emergencies page
                   </a>{" "}
-                  for the active Washington declaration and federal updates.
+                  for new federal emergency updates.
                 </li>
                 <li>
                   <a
@@ -433,10 +438,13 @@ export default function SpokaneWildfireMedicareHelpPage() {
             <div>
               <h2 className="text-xl font-bold text-gray-900">Update log</h2>
               <p className="mt-3 leading-relaxed text-gray-700">
+                <time dateTime={marketUpdate.modifiedDate}>{marketUpdate.modifiedLabel}</time> —
+                Updated the status of the federal emergency and clarified how to check personal
+                enrollment deadlines and coverage for replacement supplies.
+              </p>
+              <p className="mt-3 leading-relaxed text-gray-700">
                 <time dateTime={marketUpdate.publishedDate}>{marketUpdate.publishedLabel}</time> —
-                Published with CMS protections for the Washington wildfire emergency and Spokane
-                County assistance details. We will update this page when the federal emergency
-                status or Medicare instructions change.
+                Published the CMS wildfire guidance for Spokane County.
               </p>
             </div>
 

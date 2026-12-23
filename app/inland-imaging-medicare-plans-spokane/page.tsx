@@ -9,8 +9,10 @@ import PageHero from "@/components/PageHero";
 import MedicarePlanNavigation from "@/components/MedicarePlanNavigation";
 import ProviderNetworkDirectory from "@/components/ProviderNetworkDirectory";
 import {
-  PROVIDER_NETWORK_CHECKED_AT,
-  PROVIDER_NETWORK_CHECKED_LABEL,
+  INLAND_IMAGING_CHECKED_AT,
+  inlandImagingPlanSummary,
+  inlandImagingScanAnswer,
+  INLAND_IMAGING_CHECKED_LABEL,
   PROVIDER_NETWORK_GUIDE_PATH,
 } from "@/lib/providerNetworks";
 import { siteConfig } from "@/lib/site";
@@ -21,7 +23,7 @@ const pageUrl = `${siteConfig.url}${pagePath}`;
 export const metadata: Metadata = {
   title: "Inland Imaging Medicare Plans Accepted in Spokane",
   description:
-    "See Inland Imaging's 2026 contracted Medicare payers in Spokane, including Premera, Aetna, Humana, Kaiser, UHC, Regence, Molina and Original Medicare.",
+    "Check Inland Imaging’s Medicare payer list in Spokane, including SCAN Health’s out-of-network listing and how to verify the facility and radiologist.",
   alternates: { canonical: pageUrl },
   openGraph: {
     title: "Inland Imaging Medicare Plans Accepted in Spokane",
@@ -29,14 +31,14 @@ export const metadata: Metadata = {
       "A source-backed guide to Inland Imaging Medicare contracts, pending products, unlisted carriers and plan-level verification in Spokane.",
     url: pageUrl,
     type: "article",
+    modifiedTime: INLAND_IMAGING_CHECKED_AT,
   },
 };
 
 const faqs: FAQItem[] = [
   {
     question: "Which Medicare Advantage plans does Inland Imaging accept in Spokane?",
-    answer:
-      "Inland Imaging's contracted-payer page lists Premera, Kaiser, Aetna, UnitedHealthcare, PacificSource, Asuris/Regence, and Health Net Medicare Advantage. It also lists Humana Medicare, CHPW Medicare, and Molina Medicare/Special Needs without always naming a narrower product. Exact plan, location, service, and billing-entity participation should be confirmed.",
+    answer: inlandImagingPlanSummary,
   },
   {
     question: "Does Inland Imaging accept Humana Medicare Advantage?",
@@ -45,13 +47,12 @@ const faqs: FAQItem[] = [
   },
   {
     question: "Does Inland Imaging accept SCAN Medicare Advantage?",
-    answer:
-      "SCAN was not included on Inland Imaging's contracted-payer page when this guide was checked on August 25, 2026. That is best described as not listed, not proof that every Inland Imaging service is out of network. Verify the exact SCAN plan and imaging provider.",
+    answer: inlandImagingScanAnswer,
   },
   {
     question: "Does Inland Imaging accept Original Medicare?",
     answer:
-      "Inland Imaging lists Traditional Medicare as participating in Jurisdiction F, which includes Washington. Confirm the exact imaging location, service, radiologist, and billing entity before care.",
+      "Inland Imaging lists Washington among the states where it participates in Traditional Medicare. Confirm the exact imaging location, service, radiologist, and billing entity before care.",
   },
   {
     question: "Is Amerigroup Medicare Advantage accepted by Inland Imaging?",
@@ -100,7 +101,7 @@ export default function InlandImagingMedicarePlansSpokanePage() {
           <div className="mx-auto max-w-5xl">
             <p className="text-sm text-gray-500">
               Sources checked{" "}
-              <time dateTime={PROVIDER_NETWORK_CHECKED_AT}>{PROVIDER_NETWORK_CHECKED_LABEL}</time>
+              <time dateTime={INLAND_IMAGING_CHECKED_AT}>{INLAND_IMAGING_CHECKED_LABEL}</time>
             </p>
             <div className="mt-6 rounded-2xl border-2 border-blue-200 bg-blue-50 p-7">
               <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
@@ -110,15 +111,14 @@ export default function InlandImagingMedicarePlansSpokanePage() {
                 Inland Imaging lists several Medicare plans and Traditional Medicare
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-gray-700">
-                Its official LLC/Integra professional-services list names Premera, Kaiser, Aetna,
-                UnitedHealthcare, PacificSource, Asuris/Regence, and Health Net Medicare Advantage.
-                It also names Humana Medicare, CHPW Medicare, Molina Medicare/Special Needs, and
-                participating Traditional Medicare.
+                {inlandImagingPlanSummary}
               </p>
               <p className="mt-4 leading-relaxed text-gray-700">
-                Amerigroup Medicare Advantage is marked pending. Wellcare is listed without a
-                product type. SCAN and Providence Medicare Advantage were not listed at the source
-                check. Those distinctions are preserved in the directory below.
+                {inlandImagingScanAnswer}
+              </p>
+              <p className="mt-4 leading-relaxed text-gray-700">
+                The payer list does not specify a plan year. For a 2027 visit, check the plan’s
+                2027 directory and confirm coverage with both the plan and Inland Imaging.
               </p>
             </div>
           </div>
@@ -140,8 +140,8 @@ export default function InlandImagingMedicarePlansSpokanePage() {
                 Several Medicare Advantage contracts are explicit
               </h2>
               <p className="mt-4 leading-relaxed text-gray-700">
-                Premera, Kaiser, Aetna, UnitedHealthcare, PacificSource, Asuris/Regence, and Health
-                Net are each listed with Medicare Advantage wording.
+                The payer list names Medicare Advantage under CHPW. Under Healthnet, it names
+                TriWest Healthcare Alliance. Ask your insurer to check the exact product on your card.
               </p>
             </article>
             <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-7">
@@ -149,7 +149,7 @@ export default function InlandImagingMedicarePlansSpokanePage() {
                 Product detail needed
               </p>
               <h2 className="mt-2 text-2xl font-bold text-gray-900">
-                Humana, CHPW, Molina, and Wellcare need a closer check
+                Humana, Molina and Wellcare need a closer check
               </h2>
               <p className="mt-4 leading-relaxed text-gray-700">
                 The source uses broader wording for these carriers or omits a product type. The
@@ -188,7 +188,7 @@ export default function InlandImagingMedicarePlansSpokanePage() {
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
                 <a
-                  href="https://www.inlandimaging.com/medical-providers-and-contracted-payers"
+                  href="https://www.inlandimaging.com/medical-providers-and-contracted-payers/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-blue-700 hover:underline"
@@ -196,7 +196,7 @@ export default function InlandImagingMedicarePlansSpokanePage() {
                   View Inland Imaging&apos;s payer list ↗
                 </a>
                 <a
-                  href="https://www.inlandimaging.com/billing"
+                  href="https://www.inlandimaging.com/billing/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-blue-700 hover:underline"

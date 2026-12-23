@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import WildfirePage, { metadata as wildfireMetadata } from "../app/spokane-wildfire-medicare-help-2026/page";
 import robots from "../app/robots";
 import sitemap from "../app/sitemap";
 import {
@@ -65,7 +68,7 @@ test("one market-update registry drives discovery, monitoring, and internal link
   const modifiedDates = getMarketUpdatesNewestFirst().map((entry) => entry.modifiedDate);
   assert.deepEqual(modifiedDates, [...modifiedDates].sort().reverse());
   assert.equal(marketUpdatesHub.modifiedDate, get2027MarketUpdatesNewestFirst()[0].modifiedDate);
-  assert.match(homepage, /getMarketUpdatesNewestFirst/);
+  assert.match(homepage, /get2027MarketUpdatesNewestFirst\(\)\.slice\(0, 3\)/);
   assert.match(homepage, /update\.modifiedLabel/);
   assert.match(homepage, /href="\/providence-medicare-advantage-plans-spokane"/);
   assert.match(homepage, /href="\/providence-health-plan-ending-2027-washington"/);
@@ -179,9 +182,20 @@ test("Providence article distinguishes Medicare Advantage enrollment and the lat
   assert.doesNotMatch(providenceArticle, /potential agreement with another carrier/);
 });
 
-test("wildfire article explains active Spokane protections without overstating enrollment rights", () => {
-  assert.match(wildfireArticle, /Spokane County status: federal protections active/);
-  assert.match(wildfireArticle, /This is not automatic for every Spokane-area resident/);
+test("wildfire recovery information distinguishes the past CMS emergency from individual enrollment rights", () => {
+  const update = marketUpdates.find((entry) => entry.path === "/spokane-wildfire-medicare-help-2026");
+  assert.ok(update);
+  assert.equal(update.publishedDate, "2026-08-22");
+  assert.equal(update.modifiedDate, "2026-12-22");
+  assert.equal(wildfireMetadata.description, update.summary);
+  assert.equal(wildfireMetadata.openGraph?.description, update.summary);
+  const html = renderToStaticMarkup(createElement(WildfirePage));
+  assert.match(html, /past-emergencies\/wildfires/);
+  assert.match(html, /past emergencies/);
+  assert.match(html, /which enrollment period you missed/);
+  assert.match(html, /eligibility and deadline/);
+  assert.doesNotMatch(html + JSON.stringify(update), /protections (are )?active|emergency is still active|and are continuing|active Washington declaration|is assisting Spokane County/i);
+  assert.doesNotMatch(buildMarketUpdatesNewsSitemap(new Date("2026-12-22T19:00:00Z")), /<news:publication_date>2026-08-22/);
   assert.match(wildfireArticle, /1-800-MEDICARE/);
   assert.match(wildfireArticle, /ESRD Network 16/);
   assert.match(wildfireArticle, /refill-too-soon/);

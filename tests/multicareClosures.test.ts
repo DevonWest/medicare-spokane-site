@@ -28,8 +28,11 @@ test("Rockwood article preserves dates, retina exception and source distinctions
   assert.match(article, /through June 2027/);
   assert.match(article, /not an extension of all eye-care services/);
   assert.match(article, /does not announce closure of Rockwood Main Clinic as a whole/);
-  assert.match(article, /not a system-wide Medicare insurance-network change/);
-  assert.match(article, /did not locate a standalone public newsroom release/);
+  assert.match(article, /do not establish a system-wide change to Medicare plan networks/);
+  assert.equal(getMarketUpdateByPath(path)?.modifiedDate, "2026-12-22");
+  assert.match(article, /the original announcement/);
+  assert.match(article, /18699-multicare-to-shutter-multiple-health-clinics/);
+  assert.doesNotMatch(article + getMarketUpdateByPath(path)?.summary, /plans to close five|will close in late 2026|are scheduled to close in late 2026|begin planning before its closure date/);
   assert.match(article, /BreadcrumbSchema/);
   assert.match(article, /"@type": "NewsArticle"/);
   assert.match(article, /alternates: \{ canonical: pageUrl \}/);

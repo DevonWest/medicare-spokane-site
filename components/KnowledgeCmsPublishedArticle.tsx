@@ -1,3 +1,5 @@
+import SpokaneGuideUpdate from "@/components/SpokaneGuideUpdate";
+import { guideSnippet } from "@/lib/guideYear";
 import Link from "next/link";
 import PublishedArticleBody from "@/components/PublishedArticleBody";
 import Disclaimer from "@/components/Disclaimer";
@@ -91,7 +93,7 @@ export default function KnowledgeCmsPublishedArticle({
               {article.title}
             </h1>
             <p className="mt-5 max-w-3xl text-xl leading-8 text-blue-100">
-              {article.summary}
+              {guideSnippet(entry?.id ?? "", article.summary)}
             </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <a
@@ -111,6 +113,7 @@ export default function KnowledgeCmsPublishedArticle({
         </div>
       </section>
 
+      <SpokaneGuideUpdate path={path} />
       {path === "/medicare-supplements" ? <SpokaneMedigapCosts /> : null}
 
       <div className="bg-white px-4 py-14 sm:py-16">

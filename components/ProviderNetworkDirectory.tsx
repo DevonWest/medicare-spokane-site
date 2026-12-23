@@ -82,11 +82,13 @@ export default function ProviderNetworkDirectory({
             Search carrier and provider network information
           </h2>
         </div>
-        <p className="text-sm text-gray-600">
-          Base listings checked{" "}
-          <time dateTime={PROVIDER_NETWORK_CHECKED_AT}>{PROVIDER_NETWORK_CHECKED_LABEL}</time>
-          <span className="block">Dated updates are identified in the details and sources.</span>
-        </p>
+        {!fixedSystemId && (
+          <p className="text-sm text-gray-600">
+            Base listings checked{" "}
+            <time dateTime={PROVIDER_NETWORK_CHECKED_AT}>{PROVIDER_NETWORK_CHECKED_LABEL}</time>
+            <span className="block">Each source shows when we last reviewed it.</span>
+          </p>
+        )}
       </div>
 
       {showFilters ? (

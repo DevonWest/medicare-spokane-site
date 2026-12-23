@@ -32,6 +32,10 @@ export default function ReviewPage() {
       <section className="bg-white px-4 py-12">
         <div className="mx-auto max-w-6xl">
           <ReviewOptions />
+          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-700">
+            Google reviews are public. Please leave out Medicare numbers, prescriptions, health details
+            and other personal information. Feedback is optional and will never affect the help you receive.
+          </p>
           <h2 className="mb-5 mt-12 text-2xl font-bold text-gray-900">Choose an agent to give individual feedback</h2>
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {members.map((member) => {

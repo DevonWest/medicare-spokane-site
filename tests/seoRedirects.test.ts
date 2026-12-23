@@ -558,7 +558,7 @@ test("unrelated deployment dates do not refresh sitemap content dates", (context
   const firstBuild = sitemap();
   context.mock.timers.setTime(new Date("2026-10-01T00:00:00Z").getTime());
   assert.deepEqual(sitemap(), firstBuild);
-  assert.equal(firstBuild.find((entry) => entry.url.endsWith("/multicare-rockwood-clinic-closures-spokane"))?.lastModified, "2026-09-05");
+  assert.equal(firstBuild.find((entry) => entry.url.endsWith("/multicare-rockwood-clinic-closures-spokane"))?.lastModified, "2026-12-22");
 });
 
 test("sitemap only includes canonical request, team, and prescription URLs", () => {

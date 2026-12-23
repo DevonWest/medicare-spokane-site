@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ImagingPage from "../app/inland-imaging-medicare-plans-spokane/page";
+import NetworkPage from "../app/spokane-medicare-provider-networks/page";
 import sitemap from "../app/sitemap";
 import {
   evergreenPlanSource,
+  INLAND_IMAGING_CHECKED_AT,
+  inlandImagingScanAnswer,
+  providerNetworkLastModified,
   PROVIDER_NETWORK_CHECKED_AT,
   PROVIDENCE_CHECKED_AT,
   PROVIDER_NETWORK_GUIDE_PATH,
@@ -42,6 +49,10 @@ test("provider network sources use current HTTPS evidence", () => {
     .flatMap((entry) => entry.sourceIds));
   for (const source of providerNetworkSources) {
     assert.match(source.url, /^https:\/\//);
+    if (source.id.startsWith("inland-imaging-")) {
+      assert.equal(source.checkedAt, INLAND_IMAGING_CHECKED_AT);
+      continue;
+    }
     if (source.id === evergreenPlanSource.id) {
       assert.equal(source.checkedAt, "2026-12-07");
       continue;
@@ -81,7 +92,29 @@ test("high-intent Spokane network answers retain product-level wording", () => {
   assert.equal(inlandImagingHumana?.productScope, "Humana Medicare");
   assert.equal(inlandImagingAmerigroup?.status, "pending");
   assert.match(inlandImagingAmerigroup?.productScope ?? "", /pending/i);
-  assert.equal(inlandImagingScan?.status, "not-listed");
+  assert.equal(inlandImagingScan?.status, "not-in-network");
+  assert.equal(inlandImagingScan?.detail, inlandImagingScanAnswer);
+});
+
+test("Inland Imaging directory, FAQ, and sitemap match the reviewed payer list", () => {
+  const entries = new Map(providerNetworkEntries.map((entry) => [entry.id, entry]));
+  assert.equal(INLAND_IMAGING_CHECKED_AT, "2026-12-22");
+  assert.equal(entries.get("inland-imaging-healthnet")?.status, "not-listed");
+  assert.equal(entries.get("inland-imaging-chpw")?.productScope, "CHPW Medicare Advantage");
+  assert.match(inlandImagingScanAnswer, /SCAN Health under “Plans not in network/);
+  const detail = renderToStaticMarkup(createElement(ImagingPage));
+  assert.match(detail, /December 22, 2026/);
+  assert.match(detail, /does not specify a plan year/);
+  assert.ok(detail.includes('"name":"Does Inland Imaging accept SCAN Medicare Advantage?","acceptedAnswer":{"@type":"Answer","text":"' + inlandImagingScanAnswer + '"'));
+  for (const html of [detail, renderToStaticMarkup(createElement(NetworkPage))]) {
+    const visible = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.ok(visible.includes(inlandImagingScanAnswer));
+    assert.doesNotMatch(html, /SCAN was not included|SCAN and Providence Medicare Advantage were not listed|Asuris\/Regence, and Health Net Medicare Advantage/);
+  }
+  const dates = new Map(sitemap().map((entry) => [new URL(entry.url).pathname, entry.lastModified]));
+  assert.equal(dates.get("/inland-imaging-medicare-plans-spokane"), INLAND_IMAGING_CHECKED_AT);
+  assert.equal(dates.get(PROVIDER_NETWORK_GUIDE_PATH), providerNetworkLastModified);
+  assert.ok(providerNetworkLastModified && providerNetworkLastModified >= INLAND_IMAGING_CHECKED_AT);
 });
 
 test("Spokane 2027 distinguishes plan exits from provider network changes", () => {

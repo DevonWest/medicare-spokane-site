@@ -11,7 +11,7 @@ import OfficeLocationTrust from "@/components/OfficeLocationTrust";
 import ProcessSection from "@/components/ProcessSection";
 import TeamPreviewGrid from "@/components/TeamPreviewGrid";
 import TrustBenefits from "@/components/TrustBenefits";
-import { getMarketUpdatesNewestFirst, marketUpdatesHub } from "@/lib/marketUpdates";
+import { get2027MarketUpdatesNewestFirst, marketUpdatesHub } from "@/lib/marketUpdates";
 import { siteConfig, telHref } from "@/lib/site";
 import { getHomepageTeamPreviewMembers } from "@/lib/team";
 
@@ -70,7 +70,7 @@ const whatHappensNextSteps: string[] = [
   "There is no cost or obligation.",
 ];
 
-const latestMarketUpdates = getMarketUpdatesNewestFirst().slice(0, 3);
+const latestMarketUpdates = get2027MarketUpdatesNewestFirst().slice(0, 3);
 
 export default function HomePage() {
   const previewMembers = getHomepageTeamPreviewMembers();
