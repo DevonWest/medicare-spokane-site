@@ -308,7 +308,9 @@ function inspectionTargets(
     }
     const uniquePaths = [...new Set(paths)];
     if (
-      uniquePaths.length > 50 ||
+      // Keep the smaller cap for ad hoc inspection sets. Only the frozen
+      // first-party sitemap registry can use the full site budget.
+      uniquePaths.length > (paths === publicMonitoringPaths ? 100 : 50) ||
       uniquePaths.some(
         (path) =>
           !/^\/(?!\/)[A-Za-z0-9/_-]*$/.test(path) || path.includes(".."),
@@ -383,8 +385,12 @@ async function loadUrlInspections(input: {
     return { status: "disabled", inspections: [] };
   }
 
-  const settled = await Promise.allSettled(
-    input.targets.map(async (target) => {
+  const inspections: KnowledgeCmsUrlInspectionObservation[] = [];
+  // Bound simultaneous requests and retain every result in target order.
+  const batchSize = 10;
+  for (let start = 0; start < input.targets.length; start += batchSize) {
+    const batch = input.targets.slice(start, start + batchSize);
+    const observations = await Promise.all(batch.map(async (target) => {
       try {
         const response = await input.client.inspect({
           requestBody: {
@@ -409,20 +415,9 @@ async function loadUrlInspections(input: {
           referringUrls: [],
         };
       }
-    }),
-  );
-  const inspections = settled.map((result, index) =>
-    result.status === "fulfilled"
-      ? result.value
-      : {
-          path: input.targets[index].path,
-          url: input.targets[index].url,
-          status: "unavailable" as const,
-          errorCode: "request_failed" as const,
-          sitemaps: [],
-          referringUrls: [],
-        },
-  );
+    }));
+    inspections.push(...observations);
+  }
   const failures = inspections.filter(
     (inspection) => inspection.status === "unavailable",
   );

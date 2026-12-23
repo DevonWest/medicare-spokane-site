@@ -1,3 +1,4 @@
+import { getLegacyRedirectDestination } from "./legacyRedirects";
 import {
   hasPrivateArticleCopy,
   type KnowledgeCmsRecord,
@@ -75,6 +76,7 @@ export interface KnowledgeCmsSeoPageObservation {
   canonical?: string;
   robots?: string;
   privateArticleCopy?: boolean;
+  verifiedRedirect?: string;
   h1Count: number;
   internalLinkCount: number;
   errorCode?: "fetch_failed" | "invalid_content_type" | "response_too_large";
@@ -834,6 +836,27 @@ export function buildKnowledgeCmsTechnicalOpportunities(
   const titleOwners = new Map<string, string[]>();
   const descriptionOwners = new Map<string, string[]>();
   for (const page of pages) {
+    const expected = getLegacyRedirectDestination(page.path);
+    if (expected) {
+      // This alias is intentionally not an indexable page. Its canonical
+      // destination gets the ordinary HTTP, metadata and content checks.
+      if ((page.status !== 301 && page.status !== 308) || page.verifiedRedirect !== expected ||
+          expected === page.path || getLegacyRedirectDestination(expected)) {
+        opportunities.push(
+          technicalOpportunity({
+            discriminator: "legacy-redirect",
+            priority: "critical",
+            title: `Repair the redirect from ${page.path}`,
+            reason: `Expected a direct, same-site 301 or 308 to ${expected}. Received ${page.status ?? "no response"} without a verified destination.`,
+            recommendation: `Check the Location header and restore the permanent redirect to ${expected}.`,
+            score: 1_800,
+            page: page.path,
+          }),
+        );
+      }
+      continue;
+    }
+
     if (page.title) {
       const key = page.title.trim().toLocaleLowerCase("en-US");
       titleOwners.set(key, [...(titleOwners.get(key) ?? []), page.path]);
