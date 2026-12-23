@@ -261,6 +261,9 @@ function ScanDashboard({
   scan: KnowledgeCmsSeoScan;
 }) {
   const metrics = scan.searchMetrics;
+  const localReviews = scan.opportunities.filter(
+    (item) => item.kind === "source_freshness" && !item.recordId,
+  );
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -290,6 +293,26 @@ function ScanDashboard({
           may therefore add up to less than the site total.
         </p>
       </div>
+      {localReviews.length > 0 ? (
+        <details className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <summary className="cursor-pointer font-semibold">
+            Local source checks requiring review ({localReviews.length})
+          </summary>
+          <p className="mt-2">
+            Confirm each notice with its publisher before editing a page. A reminder alone cannot establish a change in coverage.
+          </p>
+          <ul className="mt-3 space-y-3">
+            {localReviews.map((item) => (
+              <li key={item.id} className="break-words rounded-lg bg-white p-3">
+                <strong>{item.title}</strong>
+                <p>{item.reason}</p>
+                <p>{item.recommendation}</p>
+                <p className="mt-1 break-all text-xs">{item.page}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {scan.watchedPages ? (
         <section className="overflow-hidden rounded-xl border border-slate-200">
           <div className="border-b border-slate-200 bg-slate-50 px-4 py-3">

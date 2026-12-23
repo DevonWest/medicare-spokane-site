@@ -36,6 +36,17 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: "/guides/spokane-medicare-appointment-checklist.pdf",
+        headers: [{
+          key: "Link",
+          value: '<https://www.medicareinspokane.com/medicare-appointment-checklist>; rel="canonical"',
+        }],
+      },
+      {
+        source: "/guides/spokane-review-card.pdf",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         source: "/guides/2027-medicare-costs.pdf",
         headers: [{
           key: "Link",

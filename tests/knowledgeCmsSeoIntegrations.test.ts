@@ -451,6 +451,7 @@ test("SEO scan orchestrates CMS, crawl, and Search Console evidence into one sav
       },
       {
         now: () => new Date("2026-08-01T12:00:00.000Z"),
+        sourceFetcher: async () => new Response(null, { status: 503 }),
         repository: {
           async list(query) {
             return query.kind === "article" ? [record()] : [];
@@ -578,6 +579,7 @@ test("SEO scan orchestrates CMS, crawl, and Search Console evidence into one sav
       },
     );
     assert.equal(scan.trigger, "scheduled");
+    assert.ok(scan.opportunities.some(item => item.id.startsWith("source_freshness--evidence-")));
     assert.equal(scan.searchConsoleStatus, "available");
     assert.equal(scan.urlInspectionStatus, "available");
     assert.equal(scan.searchMetrics.clicks, 26);

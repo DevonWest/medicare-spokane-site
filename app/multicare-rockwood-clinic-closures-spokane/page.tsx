@@ -13,10 +13,11 @@ const pageUrl = `${siteConfig.url}${pagePath}`;
 const update = getMarketUpdateByPath(pagePath) ?? (() => {
   throw new Error(`Missing market update registry entry for ${pagePath}.`);
 })();
-const description = "Five MultiCare Rockwood clinics in Spokane County will close in late 2026. See affected locations, closure dates and what patients should do next.";
+const description = update.summary;
 const primaryCareNotice = "https://www.multicare.org/location/multicare-rockwood-main-clinic/multicare-rockwood-clinic-primary-care-access-clinic/";
 const spokesmanReport = "https://www.spokesman.com/stories/2026/sep/04/multicare-to-close-multiple-clinics-by-the-end-of-/";
 const journalReport = "https://www.spokanejournal.com/articles/18692-multicare-to-close-rockwood-eye-center";
+const scheduleReport = "https://www.spokanejournal.com/articles/18699-multicare-to-shutter-multiple-health-clinics";
 const linkClass = "font-semibold text-blue-700 underline hover:text-blue-900";
 
 export const metadata: Metadata = {
@@ -54,7 +55,7 @@ const articleSchema = {
   author: { "@type": "Organization", name: siteConfig.legalName, url: `${siteConfig.url}/our-team` },
   publisher: { "@type": "InsuranceAgency", "@id": `${siteConfig.url}#organization`, name: siteConfig.legalName, url: siteConfig.url },
   spatialCoverage: { "@type": "AdministrativeArea", name: "Spokane County, Washington" },
-  citation: [primaryCareNotice, spokesmanReport, journalReport],
+  citation: [primaryCareNotice, spokesmanReport, journalReport, scheduleReport],
 };
 
 export default function MultiCareRockwoodClosuresPage() {
@@ -73,20 +74,20 @@ export default function MultiCareRockwoodClosuresPage() {
         <div className="mx-auto max-w-4xl space-y-10 text-lg leading-relaxed text-gray-700">
           <div>
             <p className="text-base text-gray-600">By <Link href="/our-team" className={linkClass}>{siteConfig.legalName}</Link> · Updated <time dateTime={update.modifiedDate}>{update.modifiedLabel}</time></p>
-            <p className="mt-5">MultiCare Health System plans to close five Rockwood clinics and services in Spokane County before the end of 2026, according to its statement reported September 4 by <a href={spokesmanReport} className={linkClass}>The Spokesman-Review</a>.</p>
+            <p className="mt-5">The announced dates for Rockwood’s Primary Care Access Clinic and Dermatology Center have passed. MultiCare listed December 31, 2026 for its downtown, Northpointe and Spokane Valley eye clinics. If you have an appointment, call your care team to confirm who will see you and where.</p>
             <div className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-6 text-gray-900">
               <p><strong>This announcement concerns specific outpatient services.</strong> It does not announce closure of Rockwood Main Clinic as a whole, Deaconess Hospital or Valley Hospital.</p>
             </div>
           </div>
 
           <section aria-labelledby="closure-dates">
-            <h2 id="closure-dates" className="text-3xl font-bold text-gray-900">Which MultiCare Rockwood clinics are closing?</h2>
-            <p className="mt-4">The announced schedule is below. Dates are from <a href={spokesmanReport} className={linkClass}>MultiCare&apos;s statement as reported locally</a>; MultiCare also posts an <a href={primaryCareNotice} className={linkClass}>official October 27 closure notice for the Primary Care Access Clinic</a>.</p>
+            <h2 id="closure-dates" className="text-3xl font-bold text-gray-900">Which MultiCare Rockwood clinics did the announcement cover?</h2>
+            <p className="mt-4">A MultiCare spokesperson provided these dates to the <a href={scheduleReport} className={linkClass}>Spokane Journal of Business in September</a>. The schedule records the original announcement. Check directly with the clinic for current services.</p>
             <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full text-left text-base">
                 <caption className="sr-only">Announced 2026 Rockwood clinic closure dates in Spokane County</caption>
                 <thead className="bg-blue-50 text-gray-900"><tr>
-                  <th scope="col" className="p-4">Clinic or service</th><th scope="col" className="p-4">Address</th><th scope="col" className="p-4">Closure date</th>
+                  <th scope="col" className="p-4">Clinic or service</th><th scope="col" className="p-4">Address</th><th scope="col" className="p-4">Announced closure date</th>
                 </tr></thead>
                 <tbody>{closures.map((clinic) => <tr key={clinic.name} className="border-t border-slate-200">
                   <th scope="row" className="p-4 font-semibold text-gray-900">{clinic.name}</th>
@@ -94,15 +95,15 @@ export default function MultiCareRockwoodClosuresPage() {
                 </tr>)}</tbody>
               </table>
             </div>
-            <p className="mt-5"><strong>Downtown retina-care exception:</strong> limited medical-retina services are expected to continue downtown through June 2027. Confirm your particular treatment and appointment with the clinic; this is not an extension of all eye-care services. <a href={spokesmanReport} className={linkClass}>Read the reported exception.</a></p>
-            <p className="mt-4">MultiCare says it is contacting affected patients about care transitions. <a href={journalReport} className={linkClass}>The Journal of Business reports on the eye-clinic transition.</a></p>
+            <p className="mt-5"><strong>Some downtown retina care may continue.</strong> <a href={spokesmanReport} className={linkClass}>The Spokesman-Review reported</a> that MultiCare planned to continue limited medical retina services downtown through June 2027. This was not an extension of all eye-care services. Confirm your treatment and next appointment with the clinic.</p>
+            <p className="mt-4">MultiCare said it would contact affected patients about care transitions. <a href={journalReport} className={linkClass}>The Journal of Business reports on the eye-clinic transition.</a></p>
           </section>
 
           <ArticleHelp topic="network" compact />
 
           <section aria-labelledby="patient-steps">
             <h2 id="patient-steps" className="text-3xl font-bold text-gray-900">What should current patients do?</h2>
-            <p className="mt-4">If you receive care at one of these locations, begin planning before its closure date. Questions to ask your care team include:</p>
+            <p className="mt-4">If you used one of these services and have not heard from the clinic, contact your care team. These questions can help you plan your next visit.</p>
             <ol className="mt-5 list-decimal space-y-4 pl-6">
               <li><strong>How will I receive updates?</strong> Check that the clinic has your current phone number, mailing address and email.</li>
               <li><strong>What happens to my appointments?</strong> Ask about visits scheduled after the closure date. Do not assume they will transfer automatically.</li>
@@ -116,16 +117,16 @@ export default function MultiCareRockwoodClosuresPage() {
 
           <section aria-labelledby="coverage-questions">
             <h2 id="coverage-questions" className="text-3xl font-bold text-gray-900">Does this mean MultiCare is leaving my Medicare plan?</h2>
-            <p className="mt-4">No—this announcement is about clinic closures, not a system-wide Medicare insurance-network change. If your care moves to a different office or medical group, check that new arrangement with the provider and your insurer.</p>
+            <p className="mt-4">The announcements concern specific clinics. They do not establish a system-wide change to Medicare plan networks. If your care moves to a different office or medical group, check that new arrangement with the provider and your insurer.</p>
             <p className="mt-4">For Medicare Advantage, verify the individual clinician, clinic address, medical group and complete plan name. An office saying it accepts Medicare is not confirmation that it participates in every Medicare Advantage network. See our <Link href="/multicare-medicare-advantage-plans-spokane" className={linkClass}>MultiCare and Rockwood Medicare network guide</Link> for the existing Spokane listings and verification steps.</p>
             <p className="mt-4">With Original Medicare, ask whether the new provider accepts Medicare and Medicare assignment, and whether they are taking new patients. <a href="https://www.medicare.gov/coverage/doctor-other-health-care-provider-services" className={linkClass}>Medicare explains physician coverage and costs.</a></p>
             <h3 className="mt-7 text-2xl font-bold text-gray-900">Do I need to change my Medicare coverage?</h3>
-            <p className="mt-4">Not necessarily. First find out which replacement providers are available through your existing coverage. When reviewing options for 2027, consider provider access alongside prescriptions, pharmacies and costs. Do not assume a clinic closure automatically creates a right to change plans outside a valid enrollment period; ask your plan or 1-800-MEDICARE about your circumstances. <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" className={linkClass}>Medicare explains case-by-case special enrollment rights.</a></p>
+            <p className="mt-4">Not necessarily. First find out which replacement providers are available through your existing coverage. When reviewing options for 2027, consider provider access alongside prescriptions, pharmacies and costs. Do not assume a clinic closure automatically creates a right to change plans outside a valid enrollment period. Ask your plan or 1-800-MEDICARE about your circumstances. <a href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods" className={linkClass}>Medicare explains case-by-case special enrollment rights.</a></p>
           </section>
 
           <section aria-labelledby="closure-reason">
-            <h2 id="closure-reason" className="text-3xl font-bold text-gray-900">Why is MultiCare closing these clinics?</h2>
-            <p className="mt-4">MultiCare described the decision as following a service review focused on Rockwood&apos;s long-term sustainability. A more detailed reason was not provided in the <a href={journalReport} className={linkClass}>September 4 Journal of Business report</a>. We would not attribute the closures to a particular insurance company or Medicare plan without supporting evidence.</p>
+            <h2 id="closure-reason" className="text-3xl font-bold text-gray-900">Why did MultiCare announce these closures?</h2>
+            <p className="mt-4">MultiCare said it reviewed how to keep providing care over the long term. The <a href={scheduleReport} className={linkClass}>September 10 Journal of Business report</a> also describes financial pressures in health care. The announcement gives no indication that a particular Medicare plan caused the closures.</p>
           </section>
 
           <section aria-labelledby="local-help">
@@ -137,11 +138,12 @@ export default function MultiCareRockwoodClosuresPage() {
 
           <section aria-labelledby="sources">
             <h2 id="sources" className="text-2xl font-bold text-gray-900">Sources and confirmation</h2>
-            <p className="mt-4 text-base">Information checked September 5, 2026. We located MultiCare&apos;s primary-care closure notice, but did not locate a standalone public newsroom release covering all five services. The complete schedule and retina exception above are attributed to MultiCare&apos;s statement as reported by local news. Contact the clinic for patient-specific arrangements.</p>
+            <p className="mt-4 text-base">We reviewed the reported schedule on {update.modifiedLabel}. MultiCare’s primary care notice covers the Access Clinic. The September news reports describe the other dates and the limited downtown retina service. Confirm any changes to your own care directly with the clinic.</p>
             <ul className="mt-4 list-disc space-y-3 pl-6 text-base">
               <li><a href={primaryCareNotice} className={linkClass}>MultiCare: Primary Care Access Clinic closure notice</a></li>
               <li><a href={spokesmanReport} className={linkClass}>The Spokesman-Review: MultiCare to close multiple clinics, September 4, 2026</a></li>
               <li><a href={journalReport} className={linkClass}>Journal of Business: MultiCare plans to shut down eye clinics, September 4, 2026</a></li>
+              <li><a href={scheduleReport} className={linkClass}>Journal of Business coverage of all five services, September 10, 2026</a></li>
             </ul>
           </section>
           <MarketUpdateLinks currentPath={pagePath} />

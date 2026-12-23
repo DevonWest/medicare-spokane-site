@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PartDCosts } from "@/components/SpokaneGuideUpdate";
 import Link from "next/link";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import PageHero from "@/components/PageHero";
@@ -142,6 +143,12 @@ export default function MedicareCostsPage() {
             At $388,000 or more, the amounts are $711.80 and $96.40. At or below $112,000,
             the standard Part B premium applies with no Part D income adjustment.
           </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className={headingStyle}>How much could I pay for prescriptions in 2027?</h2>
+          <PartDCosts />
+          <p><Link href="/rx-drug-review" className={linkStyle}>Compare two yearly prescription estimates in Spokane</Link>.</p>
         </section>
 
         <section>

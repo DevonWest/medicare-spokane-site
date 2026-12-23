@@ -35,6 +35,11 @@ export default function SpokaneMedigapCosts() {
                 <td className="p-2 sm:p-3">$221</td>
                 <td className="p-2 sm:p-3">$2,652</td>
               </tr>
+              <tr className="border-t border-slate-200">
+                <th scope="row" className="p-2 sm:p-3">High-deductible Plan G</th>
+                <td className="p-2 sm:p-3">$70</td>
+                <td className="p-2 sm:p-3">$840</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -47,7 +52,11 @@ export default function SpokaneMedigapCosts() {
         </p>
         <p>
           The 2027 Part B deductible is $292. High-deductible Plan G has a separate $3,050 threshold in 2027.
-          The table shows standard Plan G. Budget separately for your Part B premium and any drug coverage.
+          The $70 rate saves $2,736 in annual premiums compared with standard Plan G at these prices.
+          If you paid $3,050 toward the high deductible and $292 with standard G for the same care,
+          premiums plus those amounts would total $3,890 versus $3,868. That is $22 more with the
+          high deductible in this example. The Part B deductible counts toward the high deductible.
+          Budget separately for your Part B premium, prescription coverage and services outside these benefits.
         </p>
         <p>
           If your insurer just raised your premium, use our{" "}

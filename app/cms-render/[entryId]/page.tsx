@@ -1,3 +1,5 @@
+import SpokaneGuideUpdate from "@/components/SpokaneGuideUpdate";
+import { guideSnippet } from "@/lib/guideYear";
 import { cache } from "react";
 import SpokaneDecisionGuide from "@/components/SpokaneDecisionGuide";
 import type { Metadata } from "next";
@@ -49,17 +51,19 @@ export async function generateMetadata({
   const result = await getPublicArticle(entryId);
   const article = result.outcome === "cms_candidate" ? result.article : undefined;
   const metadata = control.target.metadata;
+  const title = article?.discoverability.pageTitle;
+  const description = article?.discoverability.description;
   const canonicalUrl = article?.discoverability.canonicalPath
     ? new URL(article.discoverability.canonicalPath, metadata.canonicalUrl).toString()
     : metadata.canonicalUrl;
   return {
-    title: article?.discoverability.pageTitle ?? metadata.pageTitle,
-    description: article?.discoverability.description ?? metadata.description,
+    title: title ? guideSnippet(entryId, title) : metadata.pageTitle,
+    description: description ? guideSnippet(entryId, description) : metadata.description,
     alternates: { canonical: canonicalUrl },
     openGraph: {
-      title: article?.discoverability.pageTitle ?? metadata.openGraphTitle,
+      title: title ? guideSnippet(entryId, title) : metadata.openGraphTitle,
       description:
-        article?.discoverability.description ?? metadata.openGraphDescription,
+        description ? guideSnippet(entryId, description) : metadata.openGraphDescription,
       url: canonicalUrl,
     },
   };
@@ -118,7 +122,7 @@ export default async function KnowledgeCmsPublicRoute({ params }: PageProps) {
           ) : null}
           <div data-knowledge-cms-fallback={result.reason === "private_article_copy" ? entryId : undefined}>
             {renderKnowledgeCmsNativeRepresentationBody(control.target.body, entryId, {
-              beforeForm: <SpokaneDecisionGuide path={expectedPath} />,
+              beforeForm: <><SpokaneGuideUpdate path={expectedPath} /><SpokaneDecisionGuide path={expectedPath} /></>,
             })}
           </div>
           {expectedPath === "/medicare-supplements" ? <SpokaneMedigapCosts /> : null}

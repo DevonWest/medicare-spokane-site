@@ -1,9 +1,10 @@
 import { spokaneDecisionGuides } from "@/lib/spokaneDecisionGuides";
 import { MetadataRoute } from "next";
 import { getAllLocalMedicarePaths } from "@/lib/cities";
-import { getMarketUpdateSitemapEntries, getMarketUpdatesNewestFirst } from "@/lib/marketUpdates";
+import { getMarketUpdateSitemapEntries, getMarketUpdatesNewestFirst, marketUpdatesHub } from "@/lib/marketUpdates";
 import {
-  PROVIDER_NETWORK_CHECKED_AT,
+  INLAND_IMAGING_CHECKED_AT,
+  providerNetworkLastModified,
   evergreenPlanSource,
   PROVIDER_NETWORK_GUIDE_PATH,
 } from "@/lib/providerNetworks";
@@ -21,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPages: MetadataRoute.Sitemap = [
     ...spokaneDecisionGuides.map(guide => ({ url: baseUrl + guide.path, lastModified: guide.published })),
-    { url: baseUrl, lastModified: latestMarketUpdate, changeFrequency: "weekly", priority: 1.0 },
+    { url: baseUrl, lastModified: marketUpdatesHub.modifiedDate, changeFrequency: "weekly", priority: 1.0 },
     { url: `${baseUrl}/our-team`, lastModified: "2026-12-22", changeFrequency: "monthly", priority: 0.85 },
     {
       url: `${baseUrl}${siteConfig.editorialStandardsPath}`,
@@ -41,7 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}${PROVIDER_NETWORK_GUIDE_PATH}`,
-      lastModified: evergreenPlanSource.checkedAt,
+      lastModified: providerNetworkLastModified,
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -59,13 +60,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/inland-imaging-medicare-plans-spokane`,
-      lastModified: PROVIDER_NETWORK_CHECKED_AT,
+      lastModified: INLAND_IMAGING_CHECKED_AT,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/medicare-appointment-checklist`,
-      lastModified: "2026-11-29",
+      url: `${baseUrl}/medicare-appointment-checklist`, lastModified: "2026-12-22",
       changeFrequency: "weekly",
       priority: 0.7,
     },
@@ -88,13 +88,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     },
     {
-      url: `${baseUrl}/medicare-advantage-vs-supplement-spokane`,
+      url: `${baseUrl}/medicare-advantage-vs-supplement-spokane`, lastModified: "2026-12-22",
       changeFrequency: "weekly",
       priority: 0.85,
     },
     { url: `${baseUrl}/medicare-faq`, changeFrequency: "monthly", priority: 0.8 },
     {
-      url: `${baseUrl}/medicare-enrollment-resources`,
+      url: `${baseUrl}/medicare-enrollment-resources`, lastModified: "2026-12-22",
       changeFrequency: "monthly",
       priority: 0.85,
     },
@@ -104,7 +104,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/medicare-savings-program-extra-help-washington`,
+      url: `${baseUrl}/medicare-savings-program-extra-help-washington`, lastModified: "2026-12-22",
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -113,7 +113,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    { url: `${baseUrl}/2027-medicare-costs`, lastModified: "2026-11-20", changeFrequency: "yearly", priority: 0.8 },
+    { url: `${baseUrl}/2027-medicare-costs`, lastModified: "2026-12-22", changeFrequency: "yearly", priority: 0.8 },
     { url: `${baseUrl}/resources`, lastModified: latestMarketUpdate, changeFrequency: "monthly", priority: 0.8 },
     {
       url: `${baseUrl}/health-insurance-spokane`,

@@ -42,6 +42,13 @@ export const PROVIDER_NETWORK_CHECKED_LABEL = "August 25, 2026";
 export const PROVIDENCE_CHECKED_AT = "2026-11-22" as const;
 export const PROVIDENCE_CHECKED_LABEL = "November 22, 2026";
 
+export const INLAND_IMAGING_CHECKED_AT = "2026-12-22" as const;
+export const INLAND_IMAGING_CHECKED_LABEL = "December 22, 2026";
+export const inlandImagingScanAnswer =
+  "Inland Imaging lists SCAN Health under “Plans not in network.” Before scheduling, ask SCAN about your exact plan, the imaging location and the group reading the scan for your date of service.";
+export const inlandImagingPlanSummary =
+  "Inland Imaging lists Traditional Medicare in Washington and names Medicare Advantage products from Aetna, Asuris/Regence, CHPW, Kaiser, PacificSource, Premera and UnitedHealthcare. Confirm your specific plan, location and radiologist before your visit.";
+
 export const evergreenPlanSource = {
   id: "multicare-evergreen-2027",
   title: "Spokane County Evergreen HMO plan documents and provider directory",
@@ -140,17 +147,22 @@ export const providerNetworkSources: readonly ProviderNetworkSource[] = [
     id: "inland-imaging-contracted-payers",
     title: "Medical Providers and Contracted Payers",
     publisher: "Inland Imaging",
-    url: "https://www.inlandimaging.com/medical-providers-and-contracted-payers",
-    checkedAt: PROVIDER_NETWORK_CHECKED_AT,
+    url: "https://www.inlandimaging.com/medical-providers-and-contracted-payers/",
+    checkedAt: INLAND_IMAGING_CHECKED_AT,
   },
   {
     id: "inland-imaging-billing",
     title: "Billing and Insurance Guidance",
     publisher: "Inland Imaging",
-    url: "https://www.inlandimaging.com/billing",
-    checkedAt: PROVIDER_NETWORK_CHECKED_AT,
+    url: "https://www.inlandimaging.com/billing/",
+    checkedAt: INLAND_IMAGING_CHECKED_AT,
   },
 ] as const;
+
+export const providerNetworkLastModified = providerNetworkSources
+  .map((source) => source.checkedAt)
+  .sort()
+  .at(-1);
 
 export const providerSystems: readonly ProviderSystem[] = [
   {
@@ -582,9 +594,9 @@ export const providerNetworkEntries: readonly ProviderNetworkEntry[] = [
     systemId: "inland-imaging",
     carrier: "Original Medicare",
     status: "listed",
-    productScope: "Traditional Medicare — participating, Jurisdiction F",
+    productScope: "Traditional Medicare in Washington",
     detail:
-      "Inland Imaging lists participating Traditional Medicare for Jurisdiction F, including Washington. Confirm the exact service, location, and billing entity before care.",
+      "Inland Imaging lists Washington among the states where it participates in Traditional Medicare. Confirm the exact service, location, and billing entity before care.",
     sourceIds: ["inland-imaging-contracted-payers"],
   },
   {
@@ -611,10 +623,10 @@ export const providerNetworkEntries: readonly ProviderNetworkEntry[] = [
     id: "inland-imaging-chpw",
     systemId: "inland-imaging",
     carrier: "Community Health Plan of Washington",
-    status: "limited",
-    productScope: "CHPW Medicare",
+    status: "listed",
+    productScope: "CHPW Medicare Advantage",
     detail:
-      "Inland Imaging lists CHPW Medicare without naming a narrower Medicare product. Verify the exact plan and service instead of assuming every CHPW Medicare plan is included.",
+      "Inland Imaging names Medicare Advantage under Community Health Plan of Washington. Verify the exact CHPW plan, service and imaging location.",
     sourceIds: ["inland-imaging-contracted-payers"],
   },
   {
@@ -680,11 +692,11 @@ export const providerNetworkEntries: readonly ProviderNetworkEntry[] = [
   {
     id: "inland-imaging-healthnet",
     systemId: "inland-imaging",
-    carrier: "Health Net / TRICARE West",
-    status: "limited",
-    productScope: "Health Net Medicare Advantage",
+    carrier: "Health Net",
+    status: "not-listed",
+    productScope: "Medicare Advantage",
     detail:
-      "Inland Imaging lists Health Net Medicare Advantage under a Health Net–TRICARE West heading. Verify the exact plan, Spokane location, and billing entity.",
+      "Inland Imaging names TriWest Healthcare Alliance under Healthnet. The list does not identify a Health Net Medicare Advantage product. Check your plan directly.",
     sourceIds: ["inland-imaging-contracted-payers"],
   },
   {
@@ -711,10 +723,9 @@ export const providerNetworkEntries: readonly ProviderNetworkEntry[] = [
     id: "inland-imaging-scan",
     systemId: "inland-imaging",
     carrier: "SCAN Health Plan",
-    status: "not-listed",
-    productScope: "Medicare Advantage",
-    detail:
-      "SCAN was not included on Inland Imaging's contracted-payer page at the source check. That means not listed—not proof that every Inland Imaging service is out of network.",
+    status: "not-in-network",
+    productScope: "SCAN Health",
+    detail: inlandImagingScanAnswer,
     sourceIds: ["inland-imaging-contracted-payers"],
   },
   {

@@ -262,6 +262,32 @@ fails, the evidence scan is retained but the endpoint returns 503
 `search_console_unavailable` so Scheduler can alert instead of silently
 degrading. Success returns only the scan ID, time, and issue counts.
 
+### Local source checks
+
+Manual, weekly and post-deployment scans add review prompts in the private
+**Local source checks requiring review** panel. They use Spokane calendar days.
+A market update comes up for review after 30 days by default, after 14 days
+for the pending Washington filing and after 90 days for the wildfire archive.
+Milestones in `lib/spokaneSourceReviews.ts` appear 14 days ahead and remain
+visible until reviewed on or after the date. These are editorial checkpoints.
+Check original notices before interpreting any enrollment right. Record a
+review with no public change using `reviewedOn` in the corresponding plan.
+Only change public modification dates for substantive edits.
+
+For networks, the scan groups referenced sources by provider after 30 days
+and prioritizes them after 60. Open the listed source IDs in `lib/providerNetworks.ts`.
+Confirm exact products and update only verified `checkedAt` values.
+
+Four fixed official pages are also checked for specific public text concerning
+SCAN at Inland Imaging, Washington wildfires in the CMS archive, Medicare Part D
+costs and Providence Supplement deadlines. The check uses HTML without
+executing scripts, following redirects or sending account data. Each response
+has a five-second and one-million-byte limit. Missing text and inaccessible
+pages prompt manual review. A match cannot validate an entire page. Update
+the relevant text checks and tests during annual or policy changes. No
+external content is saved, no alert edits a page, and external availability
+does not determine site health or indexing.
+
 ## Operational verification
 
 After each environment is activated:

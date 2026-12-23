@@ -158,12 +158,12 @@ export default function LocalMedicarePage({
 
   const localSchema = {
     "@context": "https://schema.org",
-    "@type": ["InsuranceAgency", "LocalBusiness"],
-    "@id": `${siteConfig.url}${canonicalPath}`,
+    "@type": "Service",
+    "@id": `${siteConfig.url}${canonicalPath}#service`,
+    provider: { "@id": `${siteConfig.url}#organization` },
     name: `${siteConfig.legalName} – Medicare Help in ${city.name}`,
     description: city.localIntro,
     url: `${siteConfig.url}${canonicalPath}`,
-    telephone: siteConfig.phone,
     areaServed: {
       "@type": "City",
       name: city.name,
@@ -243,6 +243,18 @@ export default function LocalMedicarePage({
             </h2>
             <p className="mb-4 text-lg leading-relaxed text-gray-700">{city.localIntro}</p>
             <p className="text-lg leading-relaxed text-gray-700">{city.serviceAreaContext}</p>
+            {city.slug === "spokane" ? (
+              <div className="mt-6 space-y-3 text-lg leading-relaxed">
+                <h3 className="text-xl font-bold text-gray-900">How do I choose a Medicare agent in Spokane?</h3>
+                <p>Ask which companies the agent represents, how they check your doctors and prescriptions,
+                  and who helps if something changes after enrollment. An independent agent may offer
+                  several insurers without representing every plan in your ZIP code.</p>
+                <p>Our office is in the Providence Medical Building at {siteConfig.address.streetAddress},
+                  Spokane, WA {siteConfig.address.postalCode}. Call ahead to schedule a visit.{" "}
+                  <Link href="/our-team" className="font-semibold text-blue-800 underline">Meet the licensed Spokane agents</Link>
+                  {" or "}<Link href="/medicare-appointment-checklist" className="font-semibold text-blue-800 underline">print the appointment checklist</Link>.</p>
+              </div>
+            ) : null}
             <BookingOption requested={false} />
             {["deer-park", "mead"].includes(city.slug) ? (
               <p className="mt-4 text-lg leading-relaxed text-gray-700">

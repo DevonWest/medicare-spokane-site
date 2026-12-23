@@ -42,6 +42,7 @@ const excludedPathParts = [
   join("lib", "knowledgeCmsSeo.ts"),
   join("lib", "knowledgeCmsSeoCrawler.ts"),
   join("lib", "knowledgeCmsSeoDal.ts"),
+  join("lib", "spokaneSourceReviews.ts"),
 ];
 
 const internalPublicContentPhrases = [
