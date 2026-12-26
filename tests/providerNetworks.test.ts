@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ImagingPage from "../app/inland-imaging-medicare-plans-spokane/page";
 import NetworkPage from "../app/spokane-medicare-provider-networks/page";
+import ProvidencePage, { metadata as providenceMetadata } from "../app/providence-medicare-advantage-plans-spokane/page";
 import sitemap from "../app/sitemap";
 import {
   evergreenPlanSource,
@@ -11,6 +12,7 @@ import {
   inlandImagingScanAnswer,
   providerNetworkLastModified,
   PROVIDER_NETWORK_CHECKED_AT,
+  PROVIDENCE_AETNA_CHECKED_AT,
   PROVIDENCE_CHECKED_AT,
   PROVIDER_NETWORK_GUIDE_PATH,
   getProviderNetworkStatusLabel,
@@ -51,6 +53,10 @@ test("provider network sources use current HTTPS evidence", () => {
     assert.match(source.url, /^https:\/\//);
     if (source.id.startsWith("inland-imaging-")) {
       assert.equal(source.checkedAt, INLAND_IMAGING_CHECKED_AT);
+      continue;
+    }
+    if (source.id === "aetna-provider-directory") {
+      assert.equal(source.checkedAt, PROVIDENCE_AETNA_CHECKED_AT);
       continue;
     }
     if (source.id === evergreenPlanSource.id) {
@@ -117,9 +123,32 @@ test("Inland Imaging directory, FAQ, and sitemap match the reviewed payer list",
   assert.ok(providerNetworkLastModified && providerNetworkLastModified >= INLAND_IMAGING_CHECKED_AT);
 });
 
+test("Spokane limits 2027 Aetna directory findings to the hospitals and plans checked", () => {
+  const entry = providerNetworkEntries.find((item) => item.id === "providence-aetna");
+  assert.equal(entry?.status, "limited");
+  assert.match(entry.productScope, /HMO and PPO/);
+  assert.deepEqual(entry.sourceIds, ["providence-washington-medicare", "aetna-provider-directory"]);
+  assert.equal(PROVIDENCE_AETNA_CHECKED_AT, "2026-12-26");
+  const page = renderToStaticMarkup(createElement(ProvidencePage));
+  for (const html of [page, renderToStaticMarkup(createElement(NetworkPage))]) {
+    const visible = html.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.match(visible, /Sacred Heart Medical Center \(101 W 8th Ave\)/);
+    assert.match(visible, /Holy Family Hospital \(5633 N Lidgerwood St\)/);
+    assert.match(visible, /HMOs are Eagle \(H3748-019\) and Signature \(H3931-197\)/);
+    assert.match(visible, /PPOs are Eagle \(H5521-330\), Signature \(H5521-431\) and Enhanced \(H5521-686\)/);
+    assert.match(visible, /Check your doctor, clinic and service separately/);
+    assert.doesNotMatch(html, /Aetna PPO plans only/);
+  }
+  assert.match(page, /December 26, 2026/);
+  assert.match(page, /new patients with Medicare PPO plans/);
+  assert.match(page, /"text":"A hospital listing alone cannot confirm your doctor’s network/);
+  assert.match(providenceMetadata.description ?? "", /Aetna HMO and PPO hospital listings/);
+  const dates = new Map(sitemap().map((item) => [new URL(item.url).pathname, item.lastModified]));
+  assert.equal(dates.get("/providence-medicare-advantage-plans-spokane"), PROVIDENCE_AETNA_CHECKED_AT);
+});
+
 test("Spokane 2027 distinguishes plan exits from provider network changes", () => {
   const entries = new Map(providerNetworkEntries.map((entry) => [entry.id, entry]));
-  assert.equal(entries.get("providence-aetna")?.productScope, "PPO only");
   assert.equal(entries.get("providence-uhc")?.status, "limited");
   assert.match(entries.get("providence-uhc")?.productScope ?? "", /except UHC D-SNP/);
   assert.equal(entries.get("providence-providence-plan")?.status, "discontinued");

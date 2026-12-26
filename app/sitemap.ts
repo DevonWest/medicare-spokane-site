@@ -4,6 +4,7 @@ import { getAllLocalMedicarePaths } from "@/lib/cities";
 import { getMarketUpdateSitemapEntries, getMarketUpdatesNewestFirst, marketUpdatesHub } from "@/lib/marketUpdates";
 import {
   INLAND_IMAGING_CHECKED_AT,
+  PROVIDENCE_AETNA_CHECKED_AT,
   providerNetworkLastModified,
   evergreenPlanSource,
   PROVIDER_NETWORK_GUIDE_PATH,
@@ -48,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/providence-medicare-advantage-plans-spokane`,
-      lastModified: "2026-12-07",
+      lastModified: PROVIDENCE_AETNA_CHECKED_AT,
       changeFrequency: "weekly",
       priority: 0.85,
     },
