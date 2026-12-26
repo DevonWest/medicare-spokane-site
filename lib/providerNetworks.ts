@@ -41,6 +41,7 @@ export const PROVIDER_NETWORK_CHECKED_LABEL = "August 25, 2026";
 
 export const PROVIDENCE_CHECKED_AT = "2026-11-22" as const;
 export const PROVIDENCE_CHECKED_LABEL = "November 22, 2026";
+export const PROVIDENCE_AETNA_CHECKED_AT = "2026-12-26" as const;
 
 export const INLAND_IMAGING_CHECKED_AT = "2026-12-22" as const;
 export const INLAND_IMAGING_CHECKED_LABEL = "December 22, 2026";
@@ -92,7 +93,7 @@ export const providerNetworkSources: readonly ProviderNetworkSource[] = [
     title: "Find a provider by Medicare plan and year",
     publisher: "Aetna Medicare",
     url: "https://www.aetna.com/medicare/find-provider.html",
-    checkedAt: PROVIDENCE_CHECKED_AT,
+    checkedAt: PROVIDENCE_AETNA_CHECKED_AT,
   },
   {
     id: "multicare-accepted-plans",
@@ -220,9 +221,9 @@ export const providerNetworkEntries: readonly ProviderNetworkEntry[] = [
     systemId: "providence-spokane",
     carrier: "Aetna Medicare Advantage",
     status: "limited",
-    productScope: "PPO only",
+    productScope: "Selected HMO and PPO plans at Sacred Heart and Holy Family",
     detail:
-      "For Spokane, this guide lists Aetna PPO plans only. Select your exact 2027 plan in Aetna’s directory and look up your Providence doctor and hospital.",
+      "Aetna’s 2027 directory lists Providence Sacred Heart Medical Center (101 W 8th Ave) and Providence Holy Family Hospital (5633 N Lidgerwood St) in network for five individual Spokane County plans we checked. The HMOs are Eagle (H3748-019) and Signature (H3931-197). The PPOs are Eagle (H5521-330), Signature (H5521-431) and Enhanced (H5521-686). Check your doctor, clinic and service separately.",
     sourceIds: ["providence-washington-medicare", "aetna-provider-directory"],
   },
   {

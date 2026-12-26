@@ -10,6 +10,7 @@ import MedicarePlanNavigation from "@/components/MedicarePlanNavigation";
 import {
   getProviderNetworkEntriesForSystem,
   getProviderNetworkSource,
+  PROVIDENCE_AETNA_CHECKED_AT,
   PROVIDENCE_CHECKED_AT,
   PROVIDENCE_CHECKED_LABEL,
   PROVIDER_NETWORK_GUIDE_PATH,
@@ -19,7 +20,7 @@ import { siteConfig, telHref } from "@/lib/site";
 const pagePath = "/providence-medicare-advantage-plans-spokane";
 const pageUrl = `${siteConfig.url}${pagePath}`;
 const title = "Providence Medicare Advantage Plans in Spokane for 2027";
-const description = "Which Medicare Advantage plans does Providence accept in Spokane in 2027? Check Aetna PPO, the UHC Dual SNP exception, and options if your plan is ending.";
+const description = "Which Medicare Advantage plans does Providence accept in Spokane in 2027? Check Aetna HMO and PPO hospital listings, the UHC Dual SNP exception and plan changes.";
 const reviewPath = "/medicare-plan-review-spokane#plan-review-form";
 const linkClass = "font-semibold text-blue-800 underline decoration-blue-300 underline-offset-4 hover:decoration-blue-800";
 const crumbs = [
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: pageUrl },
-  openGraph: { title, description, url: pageUrl, type: "article", modifiedTime: "2026-12-07" },
+  openGraph: { title, description, url: pageUrl, type: "article", modifiedTime: PROVIDENCE_AETNA_CHECKED_AT },
   twitter: { card: "summary", title, description },
 };
 
@@ -46,8 +47,8 @@ const otherPlans = entries.filter((entry) =>
 
 const faqs: FAQItem[] = [
   {
-    question: "Can I see my current Providence doctor with an Aetna Medicare PPO?",
-    answer: "Check the doctor’s name and office address in Aetna’s directory for your exact 2027 PPO, then call the office to confirm. If you need a new primary-care doctor, Providence says it is currently unable to accept new primary-care patients with Medicare PPO plans.",
+    question: "If my Aetna plan lists the hospital, is my Providence doctor in network too?",
+    answer: "A hospital listing alone cannot confirm your doctor’s network. Look up your doctor’s name and office address under your exact 2027 Aetna plan. Then call the office to confirm. Providence says its primary care clinics currently cannot accept new patients with Medicare PPO plans.",
   },
   {
     question: "How can I tell whether my UnitedHealthcare plan is the Dual SNP exception?",
@@ -98,7 +99,7 @@ export default function ProvidenceMedicareAdvantagePlansSpokanePage() {
 
       <section aria-labelledby="plan-changes" className="bg-white px-5 py-10 sm:py-14">
         <div className="mx-auto max-w-5xl">
-          <p className="text-sm font-medium text-slate-600">Provider list checked <time dateTime={PROVIDENCE_CHECKED_AT}>{PROVIDENCE_CHECKED_LABEL}</time></p>
+          <p className="text-sm font-medium text-slate-600">Aetna hospital listings checked <time dateTime={PROVIDENCE_AETNA_CHECKED_AT}>December 26, 2026</time>. Base provider list checked <time dateTime={PROVIDENCE_CHECKED_AT}>{PROVIDENCE_CHECKED_LABEL}</time>.</p>
           <h2 id="plan-changes" className="mt-2 text-3xl font-bold text-slate-950">What changes for my plan?</h2>
           <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">
             If Providence Health Assurance sent you a nonrenewal letter, check the <Link href="/providence-health-plan-ending-2027-washington" className={linkClass}>replacement deadlines for Providence members</Link>.
