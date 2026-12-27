@@ -1,4 +1,4 @@
-import { currentMedigapExamples } from "@/lib/medigapYear";
+import { currentMedigapExamples, currentMedigapSources } from "@/lib/medigapYear";
 import SpokaneGuideUpdate from "@/components/SpokaneGuideUpdate";
 import { guideSnippet } from "@/lib/guideYear";
 import Link from "next/link";
@@ -120,7 +120,7 @@ export default function KnowledgeCmsPublishedArticle({
       <div className="bg-white px-4 py-14 sm:py-16">
         <article data-cms-content="article" className="mx-auto max-w-3xl text-gray-800">
           <ArticleReview article={article} />
-          <PublishedArticleBody body={currentMedigapExamples(path, article.body)} sources={article.sources} />
+          <PublishedArticleBody body={currentMedigapExamples(path, article.body)} sources={currentMedigapSources(path, article.sources)} />
         </article>
       </div>
 

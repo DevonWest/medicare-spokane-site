@@ -7,7 +7,7 @@ import ArticleHelp from "../components/ArticleHelp";
 import SpokaneGuideUpdate from "../components/SpokaneGuideUpdate";
 import LocalCareChecklist from "../components/LocalCareChecklist";
 import MedigapVisitEstimate from "../components/MedigapVisitEstimate";
-import { currentMedigapExamples } from "../lib/medigapYear";
+import { currentMedigapExamples, currentMedigapSources } from "../lib/medigapYear";
 import { spokaneAreaCities } from "../lib/cities";
 import { isArticlePath } from "../lib/articleAttribution";
 
@@ -50,4 +50,27 @@ test("a reader can schedule without moving personal details or counting a click 
     assert.equal(isArticlePath(path + "?q=example"), false);
     assert.equal(isArticlePath(path + "#appointment"), false);
   }
+});
+
+test("published Plan G Markdown keeps emphasis and the same amounts throughout", () => {
+  const path = "/medicare-supplements";
+  const article = [
+    "In 2026, the Part B deductible is **$283**.",
+    "The deductible is **$2,950 in 2026**.",
+    "The 2026 Part B deductible of **$283** is paid first and counts toward the $2,950.",
+    "You pay until your eligible cost-sharing reaches the $2,950 deductible.",
+    "Cost-sharing, when applicable, also counts toward the $2,950.",
+  ].join("\n\n");
+  const current = currentMedigapExamples(path, article);
+  assert.equal(current, article.replaceAll("2026", "2027").replaceAll("$283", "$292").replaceAll("$2,950", "$3,050"));
+  assert.equal(currentMedigapExamples(path, current), current);
+  assert.equal(currentMedigapExamples("/medicare-part-d", article), article);
+  const saved = [{ title: "2026 Medicare Parts A & B Premiums and Deductibles",
+    url: "https://www.cms.gov/", publisher: "CMS", checkedAt: "2026-08-10" }];
+  const revised = currentMedigapSources(path, saved);
+  assert.equal(revised.length, 2);
+  assert.match(revised[0].title, /2027/);
+  assert.match(revised[1].url, /deductible-announcements/);
+  assert.equal(currentMedigapSources(path, revised), revised);
+  assert.equal(currentMedigapSources("/medicare-advantage", saved), saved);
 });
