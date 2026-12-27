@@ -19,6 +19,7 @@ const excludedPathParts = [
   join("app", "robots.ts"),
   join("lib", "analytics.ts"),
   join("lib", "crm.ts"),
+  join("lib", "agencyForgeReplay.ts"), // server-only receipt delivery, no public copy
   join("lib", "crmPaths.ts"),
   join("lib", "crmPayload.ts"),
   join("lib", "leadConstants.ts"),

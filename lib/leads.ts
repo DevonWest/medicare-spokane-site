@@ -21,7 +21,7 @@
 
 import "server-only";
 
-import { isArticlePath, type ArticlePath } from "./articleAttribution";
+import type { ArticlePath } from "./articleAttribution";
 
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import type { DocumentReference, Firestore } from "firebase-admin/firestore";
@@ -33,15 +33,16 @@ import {
   normalizePhone,
   validateLead,
 } from "./leadValidation";
-import { submitCrmLeadForm, type CrmSubmissionResult } from "./crm";
+import { expectedSubmissionId, submitCrmLeadForm, type CrmSubmissionResult } from "./crm";
 import { CRM_PUBLIC_FORM_SUBMISSION_PATH } from "./crmPaths";
-import { CRM_SYNC_STATUS } from "./leadConstants";
+import { crmReceiptMetadata, originalWebsiteLead, websiteEnvironment, websiteKey } from "./agencyForgeReplay";
+import { SITE_SOURCE, CRM_SYNC_STATUS } from "./leadConstants";
 import { getFirestoreAdmin, getFirebaseAdminEnvSummary } from "./firebase-admin";
 import { buildLeadFirestoreDocument } from "./leadFirestore";
 import { getSafeErrorDetails } from "./leadLogging";
 import type { LeadSource } from "./leadSources";
 import type { InquiryType } from "./contactReasons";
-import { publicPath, referrerOrigin, sanitizeUtm, type UtmParams } from "./utm";
+import type { UtmParams } from "./utm";
 
 export interface LeadAttribution {
   /** Pathname of the page the form was submitted from (e.g. "/contact"). */
@@ -156,6 +157,7 @@ async function updateCrmStatus(
     await ref.update({
       crmSyncStatus: result.ok ? CRM_SYNC_STATUS.synced : CRM_SYNC_STATUS.failed,
       crmSyncAttempts: attempts,
+      ...(result.ok ? { crmSubmissionId: result.submissionId } : {}),
       crmContactId: result.ok ? result.contactId ?? null : null,
       crmSyncedAt: result.ok ? FieldValue.serverTimestamp() : null,
       crmSyncedAtIso: result.ok ? nowIso : null,
@@ -185,7 +187,10 @@ async function syncLeadToCrm(
 ): Promise<LeadResult> {
   let crmResult: CrmSubmissionResult;
   try {
-    crmResult = await submitCrmLeadFormImpl({ ...payload, idempotencyKey: `spokane-${ref.id}` });
+    crmResult = await submitCrmLeadFormImpl({ ...payload, idempotencyKey: websiteKey(ref.id) });
+    if (crmResult.ok && crmResult.submissionId !== expectedSubmissionId(websiteKey(ref.id))) {
+      crmResult = { ok: false, path: crmResult.path, status: crmResult.status, error: "Missing or mismatched CRM submission receipt." };
+    }
   } catch (err) {
     logLeadError("[leads] CRM form submission threw after Firestore save.", payload, err, {
       leadId: ref.id,
@@ -269,7 +274,8 @@ export async function submitLeadWithDeps(payload: LeadPayload, deps: SubmitLeadD
       const candidates = await transaction.get(query);
       const match = candidates.docs.find(candidate => {
         const saved = candidate.data();
-        return saved.emailNorm === emailNorm && saved.phoneNorm === phoneNorm &&
+        return saved.siteSource === SITE_SOURCE && (saved.siteEnv == null || saved.siteEnv === websiteEnvironment()) &&
+          saved.emailNorm === emailNorm && saved.phoneNorm === phoneNorm &&
           cleanString(saved.fullName)?.toLowerCase() === cleanString(payload.fullName)?.toLowerCase() &&
           cleanString(saved.zip) === cleanString(payload.zip) &&
           cleanString(saved.message) === cleanString(payload.message) &&
@@ -277,14 +283,18 @@ export async function submitLeadWithDeps(payload: LeadPayload, deps: SubmitLeadD
           (saved.inquiryType ?? "unspecified") === (payload.inquiryType ?? "unspecified");
       });
       if (!match) {
-        transaction.create(requestRef, buildLeadFirestoreDocument(payload, nowMs));
+        transaction.create(requestRef, {
+          ...buildLeadFirestoreDocument(payload, nowMs),
+          ...crmReceiptMetadata(requestRef.id, payload, new Date(nowMs).toISOString()),
+        });
         return { kind: "new" as const, ref: requestRef };
       }
       const saved = match.data();
       const status = extractCrmSyncStatus(saved.crmSyncStatus);
       const attemptAt = Date.parse(saved.crmLastAttemptAtIso || saved.submittedAtIso);
       // Let an in-flight delivery finish. A later retry can reclaim a stalled attempt.
-      if (status === CRM_SYNC_STATUS.synced ||
+      const original = originalWebsiteLead(match.ref.id, saved);
+      if (!original || !Number.isFinite(attemptAt) ||
           (status === CRM_SYNC_STATUS.pending && nowMs - attemptAt < 30_000)) {
         return { kind: "duplicate" as const, ref: match.ref };
       }
@@ -292,25 +302,14 @@ export async function submitLeadWithDeps(payload: LeadPayload, deps: SubmitLeadD
         crmSyncStatus: CRM_SYNC_STATUS.pending,
         crmLastAttemptAtIso: new Date(nowMs).toISOString(),
       });
-      return { kind: "retry" as const, ref: match.ref, saved };
+      return { kind: "retry" as const, ref: match.ref, saved, original };
     });
 
     // External delivery must stay outside Firestore's retriable transaction.
     const ref = receipt.ref;
     if (receipt.kind === "duplicate") return { ok: true, id: ref.id, duplicate: true };
     if (receipt.kind === "retry") {
-      const { saved } = receipt;
-      // Replay the original, never the retrying browser's identity or attribution.
-      const original: LeadPayload = {
-        fullName: saved.fullName, email: saved.email, phone: saved.phone,
-        zip: cleanString(saved.zip), message: cleanString(saved.message),
-        source: saved.source, sourcePath: publicPath(saved.sourcePath) ?? "/unknown",
-        landingPath: publicPath(saved.landingPath), searchAdClick: saved.searchAdClick === true,
-        inquiryType: saved.inquiryType ?? "unspecified",
-        articlePath: isArticlePath(saved.articlePath) ? saved.articlePath : undefined,
-        referrer: referrerOrigin(saved.referrer), utm: sanitizeUtm(saved.utm),
-        clientSubmittedAt: saved.clientSubmittedAt,
-      };
+      const { saved, original } = receipt;
       return {
         ...(await syncLeadToCrm(ref, original, submitCrmLeadFormImpl, extractCrmSyncAttempts(saved.crmSyncAttempts))),
         duplicate: true,

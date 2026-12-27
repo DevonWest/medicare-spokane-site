@@ -92,9 +92,13 @@ export function buildCrmFormSubmissionPayload(lead: CrmLeadInput): Record<string
 }
 
 export function hasCrmReceipt(value: unknown): boolean {
-  if (!value || typeof value !== "object") return false;
+  return Boolean(extractCrmSubmissionId(value));
+}
+
+export function extractCrmSubmissionId(value: unknown): string | undefined {
+  if (!value || typeof value !== "object") return undefined;
   const receipt = value as Record<string, unknown>;
-  return receipt.success === true && Boolean(readRecordString(receipt, "submissionId")?.trim());
+  return receipt.success === true ? readRecordString(receipt, "submissionId") : undefined;
 }
 
 export function extractCrmContactId(value: unknown): string | undefined {
