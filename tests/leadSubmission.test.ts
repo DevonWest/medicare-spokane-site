@@ -494,6 +494,7 @@ test("server replay sends the identical body only for a verified backup and clas
     CRM_API_BASE_URL: "https://agencyforgecrm.com",
     CRM_API_KEY: "synthetic",
     FIREBASE_PROJECT_ID: "site-fixture",
+    NEXT_PUBLIC_SITE_ENV: "production",
     LEADS_COLLECTION: "website_leads",
   };
   testEnv(t, settings);
@@ -511,7 +512,7 @@ test("server replay sends the identical body only for a verified backup and clas
   assert.equal(JSON.parse(String(calls[0].body)).idempotencyKey, "spokane-lead_123");
   const saved = Object.freeze({ ...store.addedDocs[0], ...store.updates[0], utm: { medium: "cpc", source: "google" } });
   for (const change of [
-    { siteSource: "other.invalid" }, { crmPayloadVersion: 2 }, { crmIdempotencyKey: "other" },
+    { siteSource: "other.invalid" }, { siteEnv: "beta" }, { crmPayloadVersion: 2 }, { crmIdempotencyKey: "other" },
     { message: "edited" }, { fullName: "Updated Name" }, { source: "other" }, { phoneNorm: null },
     { crmSyncStatus: "synced" }, { crmSyncStatus: "skipped" }, { crmSubmissionId: receiptId },
     { clientSubmittedAt: "invalid" }, { submittedAtIso: "2026-01-01T00:00:00.000Z" }, { utm: { source: "bing" } },

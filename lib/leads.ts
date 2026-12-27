@@ -35,7 +35,7 @@ import {
 } from "./leadValidation";
 import { expectedSubmissionId, submitCrmLeadForm, type CrmSubmissionResult } from "./crm";
 import { CRM_PUBLIC_FORM_SUBMISSION_PATH } from "./crmPaths";
-import { crmReceiptMetadata, originalWebsiteLead, websiteKey } from "./agencyForgeReplay";
+import { crmReceiptMetadata, originalWebsiteLead, websiteEnvironment, websiteKey } from "./agencyForgeReplay";
 import { SITE_SOURCE, CRM_SYNC_STATUS } from "./leadConstants";
 import { getFirestoreAdmin, getFirebaseAdminEnvSummary } from "./firebase-admin";
 import { buildLeadFirestoreDocument } from "./leadFirestore";
@@ -274,7 +274,7 @@ export async function submitLeadWithDeps(payload: LeadPayload, deps: SubmitLeadD
       const candidates = await transaction.get(query);
       const match = candidates.docs.find(candidate => {
         const saved = candidate.data();
-        return saved.siteSource === SITE_SOURCE &&
+        return saved.siteSource === SITE_SOURCE && (saved.siteEnv == null || saved.siteEnv === websiteEnvironment()) &&
           saved.emailNorm === emailNorm && saved.phoneNorm === phoneNorm &&
           cleanString(saved.fullName)?.toLowerCase() === cleanString(payload.fullName)?.toLowerCase() &&
           cleanString(saved.zip) === cleanString(payload.zip) &&
