@@ -130,9 +130,6 @@ export default function MedicareAnnualEnrollmentSpokanePage() {
               year. It is a good time to review your prescriptions, doctors, pharmacies,
               premiums, copays, and any plan changes &mdash; whether or not you decide to switch.
             </p>
-            <p className="mt-5 text-lg text-white">Missed December 7 or received a notice?{" "}
-              <Link href="/medicare-enrollment-resources#can-i-change-now" className="font-semibold underline underline-offset-4">Check which enrollment dates apply to you</Link>.
-            </p>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <a
                 href={telHref}

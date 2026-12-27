@@ -1,4 +1,3 @@
-import SpokaneGuideUpdate from "@/components/SpokaneGuideUpdate";
 import type { Metadata } from "next";
 import CTASection from "@/components/CTASection";
 import Disclaimer from "@/components/Disclaimer";
@@ -49,8 +48,6 @@ export default function MedicarePartDPage() {
         crumbs={[{ href: "/", label: "Home" }, { label: "Medicare Part D" }]}
         illustration={<FriendlyIllustration name="prescriptionReview" />}
       />
-
-      <SpokaneGuideUpdate path="/medicare-part-d" />
 
       <section className="py-14 px-4 bg-white">
         <div className="max-w-4xl mx-auto text-gray-800 space-y-5 text-lg leading-relaxed">

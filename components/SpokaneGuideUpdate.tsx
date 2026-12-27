@@ -39,6 +39,13 @@ export function PartDCosts() {
 
 export default function SpokaneGuideUpdate({ path }: { path: string }) {
   switch (path) {
+    case "/medicare-annual-enrollment-spokane":
+      return <Note heading="What if December 7 has passed?">
+        <p>Check your current coverage and any letter from your plan first. A plan ending,
+          a provider leaving a network and losing employer coverage can lead to different next steps.{" "}
+          <Link href="/medicare-enrollment-resources#can-i-change-now" className={link}>Check which enrollment dates apply to you</Link>.
+        </p>
+      </Note>;
     case "/medicare-advantage":
       return <SpokaneAdvantageComparison />;
     case "/medicare-part-d":

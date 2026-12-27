@@ -1,4 +1,3 @@
-import SpokaneGuideUpdate from "@/components/SpokaneGuideUpdate";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CTASection from "@/components/CTASection";
@@ -47,8 +46,6 @@ export default function MedicareAdvantagePage() {
         subtitle="Help comparing Medicare Advantage (Part C) options in Spokane County and Eastern Washington."
         crumbs={[{ href: "/", label: "Home" }, { label: "Medicare Advantage" }]}
       />
-
-      <SpokaneGuideUpdate path="/medicare-advantage" />
 
       <section className="py-14 px-4 bg-white">
         <div className="max-w-4xl mx-auto text-gray-800 space-y-5 text-lg leading-relaxed">

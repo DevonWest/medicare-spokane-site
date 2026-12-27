@@ -1,4 +1,3 @@
-import SpokaneGuideUpdate from "@/components/SpokaneGuideUpdate";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CTASection from "@/components/CTASection";
@@ -29,8 +28,6 @@ export default function EnrollmentResourcesPage() {
         subtitle="When and how to enroll in Medicare in Spokane — without the jargon."
         crumbs={[{ href: "/", label: "Home" }, { label: "Enrollment Resources" }]}
       />
-
-      <SpokaneGuideUpdate path="/medicare-enrollment-resources" />
 
       <section className="py-14 px-4 bg-white">
         <div className="max-w-4xl mx-auto text-gray-800 space-y-8 text-lg leading-relaxed">
