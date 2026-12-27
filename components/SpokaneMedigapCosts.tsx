@@ -1,3 +1,4 @@
+import MedigapVisitEstimate from "@/components/MedigapVisitEstimate";
 import Link from "next/link";
 
 const sourceLink = "font-semibold text-blue-800 underline underline-offset-2";
@@ -57,6 +58,12 @@ export default function SpokaneMedigapCosts() {
           premiums plus those amounts would total $3,890 versus $3,868. That is $22 more with the
           high deductible in this example. The Part B deductible counts toward the high deductible.
           Budget separately for your Part B premium, prescription coverage and services outside these benefits.
+        </p>
+        <MedigapVisitEstimate />
+        <p className="text-base">Check the 2027 amounts with Medicare’s{" "}
+          <a className={sourceLink} href="https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles">Part B deductible announcement</a>{" "}
+          and <a className={sourceLink} href="https://www.cms.gov/medicare/health-drug-plans/medigap/f-g-j-deductible-announcements">high-deductible Medigap notice</a>.
+          {" "}<Link className={sourceLink} href="/medicare-enrollment-resources#washington-medigap">Check Washington switching rules</Link>.
         </p>
         <p>
           If your insurer just raised your premium, use our{" "}

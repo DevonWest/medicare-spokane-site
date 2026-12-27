@@ -11,6 +11,15 @@ export const ARTICLE_PATHS = [
   "/multicare-medicare-advantage-plans-spokane",
   "/inland-imaging-medicare-plans-spokane",
   "/spokane-medicare-provider-networks",
+  "/medicare-enrollment-resources",
+  "/turning-65-medicare-spokane",
+  "/working-past-65-medicare",
+  "/moving-to-spokane-medicare",
+  "/2027-medicare-changes-spokane",
+  "/medicare-advantage",
+  "/medicare-part-d",
+  "/rx-drug-review",
+  "/medicare-advantage-vs-supplement-spokane",
 ] as const;
 
 export type ArticlePath = typeof ARTICLE_PATHS[number];

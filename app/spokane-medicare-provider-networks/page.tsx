@@ -1,3 +1,4 @@
+import SpokaneSpecialtyChecks, { spokaneSpecialtyChecks } from "@/components/SpokaneSpecialtyChecks";
 import SpokaneVideo from "@/components/SpokaneVideo";
 import ArticleHelp from "@/components/ArticleHelp";
 import type { Metadata } from "next";
@@ -71,7 +72,7 @@ const collectionSchema = {
         : {}),
     })),
   },
-  citation: providerNetworkSources.map((source) => source.url),
+  citation: [...providerNetworkSources, ...spokaneSpecialtyChecks].map((source) => source.url),
   spatialCoverage: [
     { "@type": "City", name: "Spokane, Washington" },
     { "@type": "AdministrativeArea", name: "Spokane County, Washington" },
@@ -174,9 +175,14 @@ export default function SpokaneMedicareProviderNetworksPage() {
         <section className="bg-white px-4 py-14">
           <div className="mx-auto max-w-6xl">
             <ArticleHelp topic="network" compact />
+            <p className="mb-5 text-lg text-slate-800">Looking for a specialist?{" "}
+              <a className="font-semibold text-blue-800 underline" href="#spokane-specialty-checks">Check eye care, surgery, cancer care, digestive health, cardiology or therapy</a>.
+            </p>
             <ProviderNetworkDirectory />
           </div>
         </section>
+
+        <SpokaneSpecialtyChecks />
 
         <section className="border-y border-slate-100 bg-slate-50 px-4 py-14">
           <div className="mx-auto max-w-6xl">

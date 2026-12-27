@@ -245,6 +245,8 @@ export default function HomePage() {
                   What should I do if my Providence Medicare Advantage plan is ending?
                 </Link>
               </li>
+              <li><Link href="/2027-medicare-changes-spokane#spokane-plan-lookup" className="hover:underline">Look up a Spokane County plan by name or plan code</Link></li>
+              <li><Link href="/medicare-enrollment-resources#can-i-change-now" className="hover:underline">When can I change coverage outside fall enrollment?</Link></li>
             </ul>
             <Link
               href={marketUpdatesHub.path}

@@ -15,6 +15,7 @@ export default function LocalBusinessSchema() {
     description: siteConfig.description,
     slogan: siteConfig.positioning,
     url: siteConfig.url,
+    hasMap: siteConfig.officeMap,
     telephone: siteConfig.phone,
     email: siteConfig.email,
     priceRange: "Free consultation",

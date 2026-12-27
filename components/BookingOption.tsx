@@ -1,5 +1,11 @@
 /** Public availability only. Never forward form fields or referral parameters. */
-export default function BookingOption({ requested = true }: { requested?: boolean }) {
+export default function BookingOption({ requested = true, inline = false }: { requested?: boolean; inline?: boolean }) {
+  if (inline) return (
+    <a href="https://agencyforgecrm.com/book/spokane-medicare-review" rel="noreferrer" data-site-action="appointment_click"
+      className="inline-flex min-h-11 items-center font-semibold text-teal-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">
+      Choose a 30-minute phone review with Devon West
+    </a>
+  );
   return (
     <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-4 text-left text-slate-900">
       <p className="font-bold">{requested ? "Want to choose a time now?" : "Prefer to choose a phone appointment?"}</p>

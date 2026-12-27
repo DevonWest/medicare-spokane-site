@@ -1,3 +1,4 @@
+import SpokaneMarketReport from "@/components/SpokaneMarketReport";
 import type { Metadata } from "next";
 import Link from "next/link";
 import BreadcrumbSchema from "@/components/BreadcrumbSchema";
@@ -31,6 +32,10 @@ const pageSchema = {
     "@id": `${siteConfig.url}#organization`,
     name: siteConfig.legalName,
   },
+  citation: [
+    "https://www.cms.gov/medicare/coverage/prescription-drug-coverage",
+    "https://www.cms.gov/data-research/statistics-trends-and-reports/medicare-advantagepart-d-contract-and-enrollment-data/plan-crosswalks/2027-part-cd-plan-crosswalk",
+  ],
   mainEntity: {
     "@type": "ItemList",
     numberOfItems: marketUpdates.length,
@@ -118,6 +123,7 @@ export default function MedicareChangesSpokane2027Page() {
             </p>
           </div>
 
+          <SpokaneMarketReport />
           <MedicareCosts2027Guide />
 
           <div className="mt-10 max-w-3xl">

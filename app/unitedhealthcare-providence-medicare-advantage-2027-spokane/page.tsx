@@ -15,6 +15,7 @@ const update = getMarketUpdateByPath(pagePath) ?? (() => {
   throw new Error(`Missing market update registry entry for ${pagePath}.`);
 })();
 const description = "UHC announces a January 1, 2027 Providence network change. See affected Spokane hospitals, Washington D-SNP exceptions and next steps for your Medicare review.";
+const pebbNotice = "https://www.hca.wa.gov/about-hca/news/announcements/providence-swedish-departure-unitedhealthcare-network";
 const uhcNotice = "https://www.uhc.com/providencepnw";
 const providenceNotice = "https://blog.providence.org/eastern-washington/changes-to-unitedhealthcare-medicare-advantage-plans-in-washington";
 const enrollmentSource = "https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan";
@@ -50,7 +51,7 @@ const articleSchema = {
     { "@type": "City", name: "Spokane, Washington" },
     { "@type": "AdministrativeArea", name: "Stevens County, Washington" },
   ],
-  citation: [uhcNotice, providenceNotice, enrollmentSource],
+  citation: [pebbNotice, uhcNotice, providenceNotice, enrollmentSource],
 };
 
 const faqs: FAQItem[] = [
@@ -112,7 +113,16 @@ export default function UnitedHealthcareProvidence2027Page() {
             <p className="mt-4">If your card says Dual Complete, ask UHC to confirm your exact Washington D-SNP. If it says AARP, also check whether the coverage is Medicare Advantage or Medicare Supplement; the brand name alone does not answer that question.</p>
           </section>
 
-          <ArticleHelp topic="network" compact />
+          <section id="pebb-retirees" aria-labelledby="pebb-check" className="scroll-mt-28">
+            <h2 id="pebb-check" className="text-2xl font-bold text-gray-900">Does this affect my PEBB Balance or PEBB Complete plan?</h2>
+            <p className="mt-3">Yes. The <a href={pebbNotice} className={linkClass}>Washington Health Care Authority notice</a> names
+              both UnitedHealthcare retiree plans for the January 1, 2027 Providence Swedish network change.
+              This is a change to the network. Your group coverage may continue.</p>
+            <p className="mt-3">Before a visit, ask UHC what you will owe for that provider and location and whether you need approval.
+              Check with PEBB about your enrollment options, any dependents and your ability to return to retiree coverage
+              before considering an individual policy.</p>
+          </section>
+          <ArticleHelp topic="network" compact earlyReview />
 
           <section aria-labelledby="ongoing-treatment">
             <h2 id="ongoing-treatment" className="text-3xl font-bold text-gray-900">What if I am in ongoing treatment?</h2>
@@ -128,7 +138,7 @@ export default function UnitedHealthcareProvidence2027Page() {
               <li><strong>Check the exact year and plan.</strong> A 2026 directory or a general carrier list cannot establish 2027 participation. Ask both the insurer and the provider about your specific plan and location.</li>
               <li><strong>Compare the whole picture.</strong> Consider access to care, drug coverage and costs together. Our <Link href="/medicare-plan-review-spokane" className={linkClass}>annual Medicare review guide</Link> can help you prepare.</li>
             </ol>
-            <p className="mt-5">After December 7, your options depend on your coverage. If you have Medicare Advantage on January 1, you can make one change between <strong>January 1 and March 31, 2027</strong>. You can switch to another Medicare Advantage plan or return to Original Medicare and join a separate Part D plan. The change generally takes effect the first of the month after the plan receives your request. For a January appointment, ask UHC about coverage under the plan you will have on the day of the visit. <a href={enrollmentSource} className={linkClass}>Check Medicare’s enrollment rules.</a></p>
+            <p className="mt-5">After December 7, your options depend on your coverage. If you have individual Medicare Advantage on January 1, you can make one change between <strong>January 1 and March 31, 2027</strong>. You can switch to another Medicare Advantage plan or return to Original Medicare and join a separate Part D plan. The change generally takes effect the first of the month after the plan receives your request. For a January appointment, ask UHC about coverage under the plan you will have on the day of the visit. <a href={enrollmentSource} className={linkClass}>Check Medicare’s enrollment rules.</a></p>
           </section>
 
           <section aria-labelledby="separate-news">
@@ -147,6 +157,7 @@ export default function UnitedHealthcareProvidence2027Page() {
             <h2 id="sources" className="text-2xl font-bold text-gray-900">Sources and last check</h2>
             <p className="mt-4 text-base">Network details checked November 22, 2026, against UHC’s current notice and Providence’s November 13 Washington update. Confirm your exact plan and location before choosing coverage.</p>
             <ul className="mt-4 list-disc space-y-3 pl-6 text-base">
+              <li><a href={pebbNotice} className={linkClass}>Washington PEBB retiree notice</a> · checked December 26, 2026</li>
               <li><a href={providenceNotice} className={linkClass}>Providence’s Washington Medicare Advantage network update</a></li>
               <li><a href={uhcNotice} className={linkClass}>UnitedHealthcare: Providence Health in Oregon and Washington</a></li>
               <li><a href={enrollmentSource} className={linkClass}>Medicare.gov enrollment periods and effective dates</a></li>
