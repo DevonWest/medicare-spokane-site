@@ -1,13 +1,14 @@
 import "server-only";
 
-import { buildCrmFormSubmissionPayload, extractCrmContactId, hasCrmReceipt, joinCrmUrl, type CrmLeadInput } from "./crmPayload";
+import { createHash } from "node:crypto";
+import { buildCrmFormSubmissionPayload, extractCrmContactId, extractCrmSubmissionId, joinCrmUrl, type CrmLeadInput } from "./crmPayload";
 import { CRM_PUBLIC_FORM_SUBMISSION_PATH } from "./crmPaths";
-import { env, readRecordString } from "./runtimeValues";
+import { env } from "./runtimeValues";
 const CRM_TIMEOUT_MS = 10_000;
-const MAX_ERROR_MESSAGE_LENGTH = 500;
 
 export interface CrmSubmissionResult {
   ok: boolean;
+  submissionId?: string;
   contactId?: string;
   status?: number;
   path?: string;
@@ -31,28 +32,17 @@ function getCrmConfig(): CrmConfig | null {
   };
 }
 
+// AgencyForge stores website receipts under the default tenant and the supplied key.
+export function expectedSubmissionId(key: string): string {
+  return "sub_" + createHash("sha256").update("default:" + key).digest("hex").slice(0, 24);
+}
+
 function tryParseJson(value: string): unknown {
   try {
     return JSON.parse(value) as unknown;
   } catch {
     return undefined;
   }
-}
-
-function extractCrmError(value: unknown, fallbackText: string): string | undefined {
-  if (value && typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    return (
-      readRecordString(record, "error") ??
-      readRecordString(record, "message") ??
-      readRecordString(record, "detail") ??
-      extractCrmError(record.error, fallbackText) ??
-      extractCrmError(record.details, fallbackText)
-    );
-  }
-
-  const trimmed = fallbackText.trim();
-  return trimmed ? trimmed.slice(0, MAX_ERROR_MESSAGE_LENGTH) : undefined;
 }
 
 /**
@@ -76,6 +66,7 @@ export async function submitCrmLeadForm(lead: CrmLeadInput): Promise<CrmSubmissi
     response = await fetch(url, {
       method: "POST",
       cache: "no-store",
+      redirect: "manual",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -84,35 +75,34 @@ export async function submitCrmLeadForm(lead: CrmLeadInput): Promise<CrmSubmissi
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(CRM_TIMEOUT_MS),
     });
-  } catch (error) {
+  } catch {
     return {
       ok: false,
       path,
-      error: error instanceof Error ? error.message : "CRM request failed.",
+      error: "CRM request failed.",
     };
   }
 
-  const responseText = await response.text();
-  const responseBody = tryParseJson(responseText);
-
   if (response.ok) {
-    // The public form endpoint returns an explicit submission receipt. A 200
-    // redirect to an error or login page must not count as a CRM delivery.
-    if (!hasCrmReceipt(responseBody)) {
-      return { ok: false, path, status: response.status, error: "Missing CRM submission receipt." };
+    const responseBody = tryParseJson(await response.text());
+    const submissionId = extractCrmSubmissionId(responseBody);
+    if (!submissionId || (lead.idempotencyKey && submissionId !== expectedSubmissionId(lead.idempotencyKey))) {
+      return { ok: false, path, status: response.status, error: "Missing or mismatched CRM submission receipt." };
     }
     return {
       ok: true,
+      submissionId,
       path,
       status: response.status,
       contactId: extractCrmContactId(responseBody),
     };
   }
 
+  // The upstream error body can echo the submitted contact details.
   return {
     ok: false,
     path,
     status: response.status,
-    error: extractCrmError(responseBody, responseText) ?? `CRM request failed with status ${response.status}.`,
+    error: `CRM request failed with status ${response.status}.`,
   };
 }
