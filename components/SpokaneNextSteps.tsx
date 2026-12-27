@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const choices = [
+  ["Can I change my plan now?", "Start with your current coverage, what changed and the effective date on any notice. Medicare has different rules for a move, leaving a job or losing a plan.", "/medicare-enrollment-resources", "Find the enrollment period for your situation"],
   ["I’m turning 65", "Check whether enrollment is automatic and when Part B should start. Have your current insurance end date handy.", "/turning-65-medicare-spokane", "Use the turning 65 checklist"],
   ["I’m retiring or leaving job coverage", "Ask your employer for your last day of active coverage and proof of prescription coverage. Confirm enrollment dates before dropping a plan.", "/working-past-65-medicare", "Plan the move from work coverage"],
   ["I want to keep my doctors", "Check your exact plan and year against the office where you receive care. Include your hospital, lab and any imaging center separately.", "/spokane-medicare-provider-networks", "Check Spokane provider networks"],

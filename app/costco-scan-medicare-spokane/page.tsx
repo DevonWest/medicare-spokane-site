@@ -187,7 +187,7 @@ export default function CostcoScanMedicareSpokanePage() {
               </p>
             </div>
 
-            <ArticleHelp topic="supplement" compact />
+            <ArticleHelp topic="supplement" compact earlyReview />
           </div>
         </section>
 

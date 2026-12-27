@@ -1,3 +1,4 @@
+import LocalCareChecklist from "@/components/LocalCareChecklist";
 import SpokaneNextSteps from "@/components/SpokaneNextSteps";
 import PlanBudget from "@/components/PlanBudget";
 import BookingOption from "@/components/BookingOption";
@@ -82,7 +83,7 @@ export function getLocalMedicareMetadata(
     : `Medicare Help in ${city.name}, ${city.stateCode}`;
   const { primary, secondary } = getPrimaryNearbyCommunities(city.nearbyCommunities, city.name);
   const description = citySlug === "spokane"
-    ? "Compare Medicare Advantage, Supplement (Medigap), and Part D plans in Spokane. Review doctors, prescriptions, costs, and AEP with no-cost local help."
+    ? "Compare Medicare Advantage, Supplement (Medigap), and Part D plans in Spokane. Review doctors, prescriptions, costs, and enrollment dates with no-cost local help."
     : `Compare Medicare Advantage, Medicare Supplement, Part D, and supplemental insurance options in ${city.name}, ${city.stateCode} with no-cost help from a Spokane-based licensed independent insurance agency serving ${primary} and ${secondary}.`;
 
   return {
@@ -255,6 +256,7 @@ export default function LocalMedicarePage({
                   {" or "}<Link href="/medicare-appointment-checklist" className="font-semibold text-blue-800 underline">print the appointment checklist</Link>.</p>
               </div>
             ) : null}
+            <LocalCareChecklist slug={city.slug} />
             <BookingOption requested={false} />
             {["deer-park", "mead"].includes(city.slug) ? (
               <p className="mt-4 text-lg leading-relaxed text-gray-700">

@@ -35,10 +35,12 @@ const topics = {
 export default function ArticleHelp({
   topic,
   compact = false,
+  earlyReview = false,
   action = "Request a Medicare Coverage Review",
 }: {
   topic: keyof typeof topics;
   compact?: boolean;
+  earlyReview?: boolean;
   action?: string;
 }) {
   const copy = topics[topic];
@@ -47,6 +49,19 @@ export default function ArticleHelp({
     return (
       <aside aria-label="Local Medicare insurance help" data-article-help="compact" className="my-6 border-l-4 border-blue-600 bg-blue-50 p-4 text-base leading-7 text-slate-800">
         <p><strong>{copy.heading}</strong>{" "}<Link href="/contact#contact-form" className="font-semibold text-blue-700 underline underline-offset-2">Ask a Spokane agent to review your options</Link>. No cost or obligation.</p>
+        {earlyReview && (
+          <div className="mt-2">
+            <p>{topic === "supplement" ? (
+              <Link className="font-semibold text-blue-800 underline" href="/medicare-supplements#spokane-plan-g-n-costs">Compare currently published Plan G and N prices in Spokane</Link>
+            ) : (
+              <Link className="font-semibold text-blue-800 underline" href="/medicare-advantage#compare-spokane-plans">Compare Spokane County Medicare Advantage plans and hospital networks</Link>
+            )}.</p>
+            <div className="flex flex-wrap items-center gap-x-5">
+              <MeetSpokaneAgents />
+              <BookingOption requested={false} inline />
+            </div>
+          </div>
+        )}
       </aside>
     );
   }

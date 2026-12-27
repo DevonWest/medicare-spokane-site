@@ -30,9 +30,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly",
       priority: 0.5,
     },
-    { url: `${baseUrl}/medicare-advantage`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/medicare-supplements`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/medicare-part-d`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/medicare-advantage`, lastModified: "2026-12-26", changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/medicare-supplements`, lastModified: "2026-12-26", changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/medicare-part-d`, lastModified: "2026-12-26", changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/medicare-stevens-county`, lastModified: "2026-09-05", changeFrequency: "monthly", priority: 0.8 },
     { url: `${baseUrl}/compare-medicare-options`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/rx-drug-review`, lastModified: "2026-12-22", changeFrequency: "weekly", priority: 0.8 },
@@ -95,12 +95,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     { url: `${baseUrl}/medicare-faq`, changeFrequency: "monthly", priority: 0.8 },
     {
-      url: `${baseUrl}/medicare-enrollment-resources`, lastModified: "2026-12-22",
+      url: `${baseUrl}/medicare-enrollment-resources`, lastModified: "2026-12-26",
       changeFrequency: "monthly",
       priority: 0.85,
     },
     {
-      url: `${baseUrl}/medicare-annual-enrollment-spokane`,
+      url: `${baseUrl}/medicare-annual-enrollment-spokane`, lastModified: "2026-12-26",
       changeFrequency: "weekly",
       priority: 0.85,
     },
@@ -146,7 +146,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const localPages: MetadataRoute.Sitemap = getAllLocalMedicarePaths().map((path) => ({
     url: `${baseUrl}${path}`,
-    ...(path === "/medicare-spokane" ? { lastModified: "2026-12-22" } : {}),
+    lastModified: "2026-12-26",
     changeFrequency: "monthly",
     priority: getLocalPagePriority(path),
   }));

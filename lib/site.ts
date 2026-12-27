@@ -35,6 +35,7 @@ export const siteConfig = {
     postalCode: "99204",
     addressCountry: "US",
   },
+  officeMap: "https://www.google.com/maps/search/?api=1&query=Health+Insurance+Options+LLC+Spokane+WA&query_place_id=ChIJQ2-bhXsYnlQRZDAugqU3coU",
   social: {
     facebook: "",
   },

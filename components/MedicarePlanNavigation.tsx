@@ -43,6 +43,7 @@ export default function MedicarePlanNavigation({ currentPath }: { currentPath?: 
           {currentPath && currentPath !== "/medicare-annual-enrollment-spokane" ? <>
             Planning a coverage change? <Link href="/medicare-annual-enrollment-spokane" className="font-semibold text-blue-800 underline">Check annual enrollment dates</Link>.{" "}
           </> : null}
+          <Link href="/medicare-enrollment-resources#can-i-change-now" className="font-semibold text-blue-800 underline">Check other enrollment windows</Link>.{" "}
           Turning 65 or retiring? Read our <Link href="/turning-65-medicare-spokane" className="font-semibold text-blue-800 underline">Spokane enrollment checklist</Link> or check <Link href="/working-past-65-medicare" className="font-semibold text-blue-800 underline">how employer coverage affects Medicare</Link>. Live north of Spokane? Read our <Link href="/medicare-stevens-county" className="font-semibold text-blue-800 underline">Stevens County Medicare guide</Link> for Colville, Chewelah, and nearby communities.
         </p>
       </div>

@@ -193,7 +193,7 @@ export default function ProvidenceHealthPlanEnding2027WashingtonPage() {
                 <a href={providenceSupplementUrl} className="font-semibold text-blue-700 underline">Read Providence’s replacement instructions.</a>
               </p>
             </section>
-            <ArticleHelp topic="providence" compact />
+            <ArticleHelp topic="providence" compact earlyReview />
             <UhcProvidenceUpdate />
 
             <div className="mt-10 max-w-3xl space-y-5 text-lg leading-relaxed text-gray-700">

@@ -98,6 +98,9 @@ export default function OfficeLocationTrust() {
                       {siteConfig.phone}
                     </a>
                   </address>
+                  <a href={siteConfig.officeMap} className="mt-3 inline-flex min-h-11 items-center font-semibold text-blue-800 underline underline-offset-4">
+                    View our Spokane office on Google Maps
+                  </a>
                 </div>
 
                 <p className="mt-6 rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">
