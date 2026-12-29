@@ -1,0 +1,11 @@
+{
+  "name": "wa-provider-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": { "playwright-core": "1.62.1" }
+}

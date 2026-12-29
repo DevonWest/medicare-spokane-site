@@ -1,0 +1,37 @@
+name: Provider directory pilot
+on:
+  pull_request:
+    paths:
+      - services/provider-check/**
+      - app/provider-check/**
+      - .github/workflows/provider-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Browser tests and private worker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: services/provider-check
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build the isolated worker
+        run: docker build -t directory-pilot .
+      - name: Check UI integrity and run offline tests
+        run: |
+          grep -F "$(sha256sum check.html | cut -d' ' -f1)" ../../app/provider-check/route.ts
+          docker run --rm --network none -v "$PWD/test:/app/test:ro" \
+            -v "$PWD/live-check.mjs:/app/live-check.mjs:ro" directory-pilot npm test
+      - name: Check live Humana search responses
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        timeout-minutes: 4
+        run: docker run --rm -v "$PWD/live-check.mjs:/app/live-check.mjs:ro" directory-pilot node live-check.mjs --check-search
+      - name: Verify both Humana office listings before rollout
+        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 4
+        run: docker run --rm -v "$PWD/live-check.mjs:/app/live-check.mjs:ro" directory-pilot node live-check.mjs
